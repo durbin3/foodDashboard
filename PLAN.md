@@ -359,6 +359,7 @@ As built (`src/pages/StoragePage.jsx`, `src/lib/needs.js`, tested in `needs.test
 - **Tabs.** On hand has a subtab per place: Fridge, Freezer, Pantry, Other (`/storage/<tab>`), each with its count. The add box adds to the open tab; "Move to" moves an item to another.
 - **Pantry is yes or no.** Spices, oils and the like are either in the house or not, so the Pantry tab lists names only, with x for "out of it". A pantry item covers whatever the meals use: its grocery line moves to "In storage", it costs nothing in meal suggestions, and "Done shopping" leaves it alone. Any amount already saved on a pantry item is ignored.
 - **Revised: staples are yes or no, not the pantry.** What's had-or-not is the ingredient's Staple flag, wherever it's kept (milk in the fridge is a staple too). A staple shows "have it" in place of an amount on any tab, can be listed only once, and covers whatever the meals use. The Pantry tab now counts amounts like the fridge and freezer. The grocery list's to-check group is called Staples.
+- **Staples last.** On each On hand tab, the items we count come first and staples follow under a Staples heading.
 
 ## Phase 13: Grocery list tabs, marking what we have (done, first try)
 

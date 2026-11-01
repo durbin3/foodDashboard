@@ -568,6 +568,7 @@ a.button.primary { background: var(--accent); color: var(--accent-text); border-
 .storage-table { width: 100%; border-collapse: collapse; }
 .storage-table th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 4px 8px; }
 .storage-table td { padding: 4px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.storage-table tr.group th { padding-top: 20px; font-size: 13px; color: var(--text); border: none; }
 @media (max-width: 700px) {
   .storage-table td { border: none; padding: 0; }
 }

@@ -32,6 +32,8 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
   const counts = Object.fromEntries(LOCATIONS.map(([loc]) => [loc, all.filter(({ item }) => (item.location ?? '') === loc).length]))
   const items = all.filter(({ item }) => here(item)).sort((a, b) => a.info.name.localeCompare(b.info.name))
   const isStaple = (id) => !!registry.ingredients[id]?.staple
+  // Staples (had or not) go below the things we count.
+  const groups = [items.filter(({ item }) => !isStaple(item.ingredientId)), items.filter(({ item }) => isStaple(item.ingredientId))]
   const staple = isStaple(pickedId)
   // A staple is had or not, so it's listed once.
   const already = staple && inventory.items.some((item) => item.ingredientId === pickedId)
@@ -111,41 +113,51 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
               <th />
             </tr>
           </thead>
-          <tbody>
-            {items.map(({ item, index, info }) => (
-              <tr key={`${item.ingredientId}-${index}`}>
-                <td>
-                  <a href={`/ingredients/${encodeURIComponent(item.ingredientId)}`}>{capitalize(info.name)}</a>
-                </td>
-                <td>
-                  {isStaple(item.ingredientId) ? <span className="muted">have it</span> : <AmountInput item={item} onChange={(patch) => update(index, patch)} />}
-                </td>
-                <td>
-                  <select aria-label={`Move ${info.name} to`} value={item.location ?? ''} onChange={(e) => update(index, { location: e.target.value })}>
-                    {LOCATIONS.map(([v, text]) => (
-                      <option key={v} value={v}>
-                        {text}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <input
-                    type="date"
-                    aria-label={`When ${info.name} was added`}
-                    value={item.added ?? ''}
-                    onChange={(e) => update(index, { added: isISODate(e.target.value) ? e.target.value : undefined })}
-                  />
-                </td>
-                <td className="small">
-                  <Freshness item={item} info={info} now={now} />
-                </td>
-                <td>
-                  <button onClick={() => remove(index)}>Remove</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
+          {groups.map(
+            (group, g) =>
+              group.length > 0 && (
+                <tbody key={g}>
+                  {g === 1 && groups[0].length > 0 && (
+                    <tr className="group">
+                      <th colSpan={6}>Staples</th>
+                    </tr>
+                  )}
+                  {group.map(({ item, index, info }) => (
+                    <tr key={`${item.ingredientId}-${index}`}>
+                      <td>
+                        <a href={`/ingredients/${encodeURIComponent(item.ingredientId)}`}>{capitalize(info.name)}</a>
+                      </td>
+                      <td>
+                        {isStaple(item.ingredientId) ? <span className="muted">have it</span> : <AmountInput item={item} onChange={(patch) => update(index, patch)} />}
+                      </td>
+                      <td>
+                        <select aria-label={`Move ${info.name} to`} value={item.location ?? ''} onChange={(e) => update(index, { location: e.target.value })}>
+                          {LOCATIONS.map(([v, text]) => (
+                            <option key={v} value={v}>
+                              {text}
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                      <td>
+                        <input
+                          type="date"
+                          aria-label={`When ${info.name} was added`}
+                          value={item.added ?? ''}
+                          onChange={(e) => update(index, { added: isISODate(e.target.value) ? e.target.value : undefined })}
+                        />
+                      </td>
+                      <td className="small">
+                        <Freshness item={item} info={info} now={now} />
+                      </td>
+                      <td>
+                        <button onClick={() => remove(index)}>Remove</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              ),
+          )}
         </table>
       )}
     </section>
