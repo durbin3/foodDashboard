@@ -93,3 +93,10 @@ test('a pantry item covers whatever the meals use, and shopping leaves it alone'
   assert.deepEqual([list.groceries.length, list.stored.map((l) => l.id)], [0, ['cumin']])
   assert.deepEqual(inventoryAfterShopping([n], inventory, '2026-11-01'), inventory)
 })
+
+test('the amount used reads as one quantity when it can', () => {
+  const needs = computeNeeds(meals, recipesById, registry, { items: [] })
+  const byId = Object.fromEntries(needs.map((n) => [n.id, n.usedAs]))
+  assert.deepEqual(byId.egg, { qty: 3, unit: '' })
+  assert.deepEqual(byId.rice, { qty: 1, unit: 'cup' })
+})

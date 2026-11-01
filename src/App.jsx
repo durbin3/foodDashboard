@@ -377,7 +377,7 @@ export default function App() {
   } else if (page === 'grocery') {
     title = 'Grocery list'
     content = (
-      <GroceryPage plan={plan} cycle={cycle} settings={settings} recipesById={recipesById} registry={registry} inventory={inventory} actions={actions} />
+      <GroceryPage plan={plan} cycle={cycle} settings={settings} recipesById={recipesById} registry={registry} inventory={inventory} query={query} actions={actions} />
     )
   } else if (page === 'ingredients') {
     title = 'Ingredients'

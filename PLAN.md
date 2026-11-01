@@ -359,6 +359,15 @@ As built (`src/pages/StoragePage.jsx`, `src/lib/needs.js`, tested in `needs.test
 - **Tabs.** On hand has a subtab per place: Fridge, Freezer, Pantry, Other (`/storage/<tab>`), each with its count. The add box adds to the open tab; "Move to" moves an item to another.
 - **Pantry is yes or no.** Spices, oils and the like are either in the house or not, so the Pantry tab lists names only, with x for "out of it". A pantry item covers whatever the meals use: its grocery line moves to "In storage", it costs nothing in meal suggestions, and "Done shopping" leaves it alone. Any amount already saved on a pantry item is ignored.
 
+## Phase 13: Grocery list tabs, marking what we have (done, first try)
+
+As built (`src/pages/GroceryPage.jsx`, `src/lib/needs.js`):
+
+- **Two tabs.** *To buy* lists only what's still needed, grouped by store section, with staples not in the pantry under Pantry to check. It keeps the in-store ticks, Copy and Done shopping. *Ingredients* lists everything the meals use. The tab is in the URL (`?tab=ingredients`) and carries over when moving between trips.
+- **Marking what we have.** Ticking an ingredient on the Ingredients tab writes it to On hand. A staple goes in the pantry (yes/no). Anything else is kept as the full amount the meals use, in the fridge (perishables), freezer (thaw meat) or Other, with the amount editable on the line to say we only have part of it; To buy then shows the rest. Unticking takes its On hand items off, with Undo. Lines we have enough of are muted.
+- `computeNeeds` gives each line `usedAs`, the amount used as one `{ qty, unit }` ("1 cup + 2 tbsp" as 18 tbsp), for that first amount.
+- **Open to iterate.** The other option was hiding ticked lines instead of tabs.
+
 ## Order and dependencies
 
 | Phase | Depends on | Delivers |
@@ -375,6 +384,7 @@ As built (`src/pages/StoragePage.jsx`, `src/lib/needs.js`, tested in `needs.test
 | 10 Duplicates, show-in units | 6.3, 9 | Flag and resolve near-duplicate ingredients; per-ingredient display units |
 | 11 Takeout | 1 | Named takeout nights on the plan |
 | 12 On hand tabs | 4 | Storage by place; pantry as have / don't have |
+| 13 Grocery tabs | 4, 12 | To buy vs all ingredients; mark what we have into On hand |
 
 Phase 6.3 (ingredient matching) doesn't depend on anything else and can be done early to clean up the current imports. Testing whether sites can be fetched (6.1) is also worth doing early, because it decides whether the crawler approach works at all.
 

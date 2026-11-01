@@ -163,7 +163,7 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
 }
 
 /** Amount and unit, saved on blur so typing "1 1/2" doesn't save "1 1". */
-function AmountInput({ item, onChange }) {
+export function AmountInput({ item, onChange }) {
   const [qty, setQty] = useState(item.qty ?? '')
   const [unit, setUnit] = useState(item.unit ?? '')
   useEffect(() => {

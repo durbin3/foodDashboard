@@ -2,9 +2,22 @@ import { useEffect, useState } from 'react'
 import { buildGroceryList, groceryListText } from '../lib/grocery.js'
 import { bySection, STORE_SECTIONS } from '../lib/ingredients.js'
 import { computeNeeds, inventoryAfterShopping } from '../lib/needs.js'
-import { addDays, CYCLE_DAYS, cycleStart, formatCycle, formatDay, mealsForCycle } from '../lib/plan.js'
+import { addDays, CYCLE_DAYS, cycleStart, formatCycle, formatDay, mealsForCycle, today } from '../lib/plan.js'
 import { mealName } from '../lib/meals.js'
+import { formatQuantity } from '../lib/quantity.js'
+import { navigate } from '../lib/route.js'
 import { cycleDays, cycleWarnings } from '../lib/schedule.js'
+import { AmountInput } from './StoragePage.jsx'
+
+// Two views of the same list: what's left to buy, and every ingredient the
+// meals use, where we mark what we already have (which goes to On hand).
+const TABS = [
+  ['buy', 'To buy'],
+  ['ingredients', 'Ingredients'],
+]
+
+/** Where a newly kept ingredient goes on On hand: meat that thaws in the freezer, other perishables in the fridge. */
+const placeFor = (info) => (info?.thaw ? 'freezer' : info?.shelfLifeDays ? 'fridge' : '')
 
 /**
  * Ticks are kept in this browser only, per shopping cycle, as { ingredientId: amount }.
@@ -33,7 +46,9 @@ function useTicks(cycle) {
   return [ticks, save]
 }
 
-export default function GroceryPage({ plan, cycle, settings, recipesById, registry, inventory, actions }) {
+export default function GroceryPage({ plan, cycle, settings, recipesById, registry, inventory, query, actions }) {
+  const tab = query?.get('tab') === 'ingredients' ? 'ingredients' : 'buy'
+  const href = (c, t = tab) => `/grocery/${c}${t === 'buy' ? '' : `?tab=${t}`}`
   const anchor = settings.cycleStart
   const [copied, setCopied] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -45,7 +60,34 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
   const shoppingDate = addDays(cycle, -1)
   const isTicked = (l) => ticks[l.id] === l.amount
   const all = [...list.groceries, ...list.pantry]
+  // Every listed ingredient the meals use, whether or not there's any left to buy.
+  const uses = [...all, ...list.stored]
   const tickedCount = all.filter(isTicked).length
+
+  // What's on hand for an ingredient, with each item's place in the inventory list.
+  const stored = (id) => inventory.items.map((item, index) => ({ item, index })).filter((s) => s.item.ingredientId === id)
+  const setItems = (fn) => actions.updateInventory((inv) => ({ ...inv, items: fn(inv.items) }))
+
+  /** We have it: a staple goes in the pantry; anything else is kept as the full amount the meals use, to correct if it's less. */
+  function keep(l) {
+    const item = l.staple
+      ? { ingredientId: l.id, location: 'pantry', added: today() }
+      : {
+          ingredientId: l.id,
+          qty: l.usedAs ? formatQuantity(l.usedAs.qty) : '',
+          unit: l.usedAs?.unit ?? '',
+          location: placeFor(registry.ingredients[l.id]),
+          added: today(),
+        }
+    setItems((items) => [...items, item])
+  }
+
+  /** We don't have it after all: its On hand items go, with an Undo. */
+  function forget(l) {
+    const before = inventory.items
+    setItems((items) => items.filter((s) => s.ingredientId !== l.id))
+    actions.notify(`Took ${l.name.toLowerCase()} off On hand.`, { undo: () => setItems(() => before) })
+  }
 
   const toggle = (l) => {
     const { [l.id]: _, ...rest } = ticks
@@ -77,16 +119,16 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
 
   const weekNav = (
     <div className="week-nav">
-      <a className="button" href={`/grocery/${addDays(cycle, -CYCLE_DAYS)}`} aria-label="Previous shopping trip">
+      <a className="button" href={href(addDays(cycle, -CYCLE_DAYS))} aria-label="Previous shopping trip">
         ‹
       </a>
       <h2>Shopping on {formatDay(addDays(cycle, -1))}</h2>
-      <a className="button" href={`/grocery/${addDays(cycle, CYCLE_DAYS)}`} aria-label="Next shopping trip">
+      <a className="button" href={href(addDays(cycle, CYCLE_DAYS))} aria-label="Next shopping trip">
         ›
       </a>
       <span className="muted small">for {formatCycle(cycle)}</span>
       {cycle !== cycleStart(anchor) && (
-        <a className="small" href={`/grocery/${cycleStart(anchor)}`}>
+        <a className="small" href={href(cycleStart(anchor))}>
           Current cycle
         </a>
       )}
@@ -103,54 +145,103 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
       </section>
     )
 
-  const line = (l) => {
+  const editControls = (l) => {
+    if (!editing) return null
     const registered = !!registry.ingredients[l.id]
     return (
-      <li key={l.id} className={isTicked(l) ? 'done' : ''}>
+      <span className="g-edit small">
+        <select
+          aria-label={`Store section for ${l.name}`}
+          value={l.section ?? ''}
+          onChange={(e) => actions.updateIngredient(l.id, { section: e.target.value || undefined })}
+          disabled={!registered}
+        >
+          <option value="">Section…</option>
+          {STORE_SECTIONS.map(([v, label]) => (
+            <option key={v} value={v}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <label title="Usually have it: kept in the pantry, listed under Pantry to check before buying">
+          <input type="checkbox" checked={l.staple} disabled={!registered || l.notListed} onChange={(e) => actions.updateIngredient(l.id, { staple: e.target.checked || undefined })} /> Staple
+        </label>
+        <label title="Leave it off the grocery list">
+          <input type="checkbox" checked={l.notListed} disabled={!registered} onChange={(e) => actions.updateIngredient(l.id, { notListed: e.target.checked || undefined })} /> Hide
+        </label>
+        <a href={`/ingredients/${encodeURIComponent(l.id)}`}>{l.unconverted ? 'Add conversion' : 'Settings'}</a>
+      </span>
+    )
+  }
+
+  /** A line to buy, ticked off in the store. */
+  const buyLine = (l) => (
+    <li key={l.id} className={isTicked(l) ? 'done' : ''}>
+      <label className="g-check">
+        <input type="checkbox" checked={isTicked(l)} onChange={() => toggle(l)} />
+        <span className="g-name">{l.name}</span>
+      </label>
+      <span className={`g-amount ${l.staple ? 'muted' : ''}`}>
+        {l.amount || <span className="muted">as needed</span>}
+        {l.detail && <span className="g-detail muted small">{l.detail}</span>}
+      </span>
+      <span className="muted small g-sources">{l.sources.join(', ')}</span>
+      {editControls(l)}
+    </li>
+  )
+
+  /** An ingredient the meals use, ticked when we have some; how much we have is edited right here. */
+  const haveLine = (l) => {
+    const items = stored(l.id)
+    const inPantry = items.some((s) => s.item.location === 'pantry')
+    const counted = items.filter((s) => s.item.location !== 'pantry')
+    return (
+      <li key={l.id} className={l.covered ? 'have' : ''}>
         <label className="g-check">
-          <input type="checkbox" checked={isTicked(l)} onChange={() => toggle(l)} />
+          <input type="checkbox" checked={items.length > 0} onChange={() => (items.length ? forget(l) : keep(l))} />
           <span className="g-name">{l.name}</span>
         </label>
-        <span className={`g-amount ${l.staple ? 'muted' : ''}`}>
-          {l.covered ? <span className="muted">none to buy</span> : l.amount || <span className="muted">as needed</span>}
-          {l.detail && <span className="g-detail muted small">{l.detail}</span>}
+        <span className="g-amount">{l.used || <span className="muted">as needed</span>}</span>
+        <span className="g-have small">
+          {inPantry ? (
+            <a className="muted" href="/storage/pantry">
+              in the pantry
+            </a>
+          ) : counted.length === 1 ? (
+            <>
+              <span className="muted">have </span>
+              <AmountInput item={counted[0].item} onChange={(patch) => setItems((all) => all.map((it, i) => (i === counted[0].index ? { ...it, ...patch } : it)))} />
+            </>
+          ) : counted.length > 1 ? (
+            <a className="muted" href="/storage">
+              have {counted.map((s) => `${s.item.qty || '?'} ${s.item.unit ?? ''}`.trim()).join(' + ')}
+            </a>
+          ) : null}
         </span>
         <span className="muted small g-sources">{l.sources.join(', ')}</span>
-        {editing && (
-          <span className="g-edit small">
-            <select
-              aria-label={`Store section for ${l.name}`}
-              value={l.section ?? ''}
-              onChange={(e) => actions.updateIngredient(l.id, { section: e.target.value || undefined })}
-              disabled={!registered}
-            >
-              <option value="">Section…</option>
-              {STORE_SECTIONS.map(([v, label]) => (
-                <option key={v} value={v}>
-                  {label}
-                </option>
-              ))}
-            </select>
-            <label title="Usually have it: listed under Pantry to check before buying">
-              <input type="checkbox" checked={l.staple} disabled={!registered || l.notListed} onChange={(e) => actions.updateIngredient(l.id, { staple: e.target.checked || undefined })} /> Staple
-            </label>
-            <label title="Leave it off the grocery list">
-              <input type="checkbox" checked={l.notListed} disabled={!registered} onChange={(e) => actions.updateIngredient(l.id, { notListed: e.target.checked || undefined })} /> Hide
-            </label>
-            <a href={`/ingredients/${encodeURIComponent(l.id)}`}>{l.unconverted ? 'Add conversion' : 'Settings'}</a>
-          </span>
-        )}
+        {editControls(l)}
       </li>
     )
   }
 
-  const lineList = (lines) => <ul className={`grocery ${editing ? 'editing' : ''}`}>{lines.map(line)}</ul>
+  const render = tab === 'buy' ? buyLine : haveLine
+  const lineList = (lines) => <ul className={`grocery ${tab === 'buy' ? '' : 'have-list'} ${editing ? 'editing' : ''}`}>{lines.map(render)}</ul>
+  const sections = (lines) => (
+    <div className="grocery-section">
+      {bySection(lines).map((g) => (
+        <div key={g.key} className="store-section">
+          <h3>{g.label}</h3>
+          {lineList(g.lines)}
+        </div>
+      ))}
+    </div>
+  )
   const section = (title, lines, hint) => (
     <div className="grocery-section">
       <h3>
         {title} {hint && <span className="muted small">{hint}</span>}
       </h3>
-      {lines.length === 0 ? <p className="muted small">Nothing here.</p> : lineList(lines)}
+      {lineList(lines)}
     </div>
   )
 
@@ -172,40 +263,51 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
           ))}
         </ul>
       </details>
-      <div className="toolbar">
-        <button className="primary" onClick={copy}>
-          {copied ? 'Copied!' : tickedCount ? "Copy what's left" : 'Copy as text'}
-        </button>
-        <span className="muted small">
-          {tickedCount} of {all.length} checked
-        </span>
-        {tickedCount > 0 && (
-          <button className="link small" onClick={() => setTicks({})}>
-            Uncheck all
+      <nav className="subtabs" aria-label="Grocery list">
+        {TABS.map(([t, label]) => (
+          <button key={t} className={t === tab ? 'active' : ''} aria-current={t === tab ? 'page' : undefined} onClick={() => navigate(href(cycle, t), { replace: true })}>
+            {label} <span className="muted small">{t === 'buy' ? all.length : uses.length}</span>
           </button>
+        ))}
+      </nav>
+      <div className="toolbar">
+        {tab === 'buy' && (
+          <>
+            <button className="primary" onClick={copy}>
+              {copied ? 'Copied!' : tickedCount ? "Copy what's left" : 'Copy as text'}
+            </button>
+            <span className="muted small">
+              {tickedCount} of {all.length} checked
+            </span>
+            {tickedCount > 0 && (
+              <button className="link small" onClick={() => setTicks({})}>
+                Uncheck all
+              </button>
+            )}
+          </>
         )}
         <span className="spacer" />
-        {shopped ? (
-          <span className="muted small">Storage updated for this trip</span>
-        ) : (
-          <button title="Set storage to what will be left over after this cycle's meals" onClick={doneShopping}>
-            Done shopping
-          </button>
-        )}
+        {tab === 'buy' &&
+          (shopped ? (
+            <span className="muted small">Storage updated for this trip</span>
+          ) : (
+            <button title="Set storage to what will be left over after this cycle's meals" onClick={doneShopping}>
+              Done shopping
+            </button>
+          ))}
         <button aria-pressed={editing} className={editing ? 'on' : ''} onClick={() => setEditing((x) => !x)}>
           {editing ? 'Done editing' : 'Edit list'}
         </button>
       </div>
-      <div className="grocery-section">
-        {bySection(list.groceries).map((g) => (
-          <div key={g.key} className="store-section">
-            <h3>{g.label}</h3>
-            {lineList(g.lines)}
-          </div>
-        ))}
-      </div>
-      {section('Pantry', list.pantry)}
-      {list.stored.length > 0 && section('In storage', list.stored, '— already have enough')}
+      {tab === 'buy' ? (
+        <>
+          {all.length === 0 && <p className="muted">Nothing to buy.</p>}
+          {sections(list.groceries)}
+          {list.pantry.length > 0 && section('Pantry', list.pantry, '— check before buying')}
+        </>
+      ) : (
+        sections(uses)
+      )}
       {list.notListed.length > 0 && (
         <p className="muted small">
           Not listed: {list.notListed.map((l) => l.name).join(', ')}.{' '}

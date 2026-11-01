@@ -620,3 +620,16 @@ a.button.primary { background: var(--accent); color: var(--accent-text); border-
 .pantry-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .pantry-list .tag { display: inline-flex; align-items: center; gap: 2px; }
 .pantry-list .tag button { padding: 0 0 0 4px; color: var(--muted); }
+
+/* Grocery Ingredients tab: what the meals use, and what we have of it. */
+.grocery.have-list li { grid-template-columns: minmax(160px, 1.2fr) minmax(90px, 0.7fr) minmax(210px, 1.2fr) 1.4fr; }
+.grocery.have-list.editing li { grid-template-columns: minmax(140px, 1fr) minmax(80px, 0.6fr) minmax(210px, 1.2fr) minmax(0, 1fr) auto; }
+.grocery.have-list li.have .g-name, .grocery.have-list li.have .g-amount { color: var(--muted); }
+.g-have .num { width: 60px; }
+.g-have .unit { width: 70px; }
+.g-have input { padding: 2px 6px; font-size: 13px; }
+@media (max-width: 700px) {
+  .grocery.have-list li, .grocery.have-list.editing li { grid-template-columns: 1fr auto; }
+  .grocery.have-list li .g-have { grid-column: 1 / -1; padding-left: 26px; }
+  .grocery.have-list li .g-have:empty { display: none; }
+}

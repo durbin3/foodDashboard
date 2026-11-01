@@ -56,11 +56,22 @@ export function formatAmounts(amounts, other = []) {
 
 const EPS = 1e-9
 
+/** The total as one { qty, unit } ("1 cup + 2 tbsp" as 18 tbsp), or null when the amounts don't all convert. */
+function usedAs(usedAmounts, other, edges) {
+  if (usedAmounts.length !== 1 || other.size) return null
+  const parts = usedAmounts[0]
+  const unit = parts.at(-1).unit
+  const size = reachable(edges, unit)
+  if (!parts.every((p) => size.has(p.unit))) return null
+  return { qty: parts.reduce((sum, p) => sum + p.qty * size.get(p.unit), 0), unit }
+}
+
 /**
  * One entry per ingredient the meals use:
- *   { id, name, sources, section, staple, notListed, pantry, used, unconverted, storedOther,
+ *   { id, name, sources, section, staple, notListed, pantry, used, usedAs, unconverted, storedOther,
  *     math: null | { base, usedQty, haveQty, buyQty, leftoverQty, packs, pack } }
- * `used` is the recipes' total as text. `pantry` is true when it's in the
+ * `used` is the recipes' total as text, and `usedAs` the same as one
+ * { qty, unit } when every amount converts to one unit (else null). `pantry` is true when it's in the
  * pantry, which covers it. Otherwise `math` is set when there's a pack size
  * or storage to account for and everything converts to one unit.
  */
@@ -83,6 +94,7 @@ export function computeNeeds(meals, recipesById, registry, inventory) {
       pantry: stored.some((s) => s.ingredientId === agg.id && inPantry(s)),
       thaw: !!info.thaw,
       used: formatAmounts(usedAmounts, agg.other),
+      usedAs: usedAs(usedAmounts, agg.other, edges),
       unconverted: usedAmounts.length > 1,
       math: null,
       storedOther: [],
