@@ -5,7 +5,7 @@ import { amountText, computeNeeds } from './needs.js'
  * The grocery list for a set of planned meals and their sides. Amounts come
  * from computeNeeds: totals converted with each ingredient's own conversion
  * list, less what's in storage, rounded up to pack sizes. Lines fully covered
- * by storage, or in the pantry, are listed separately so they can be checked rather than bought.
+ * by storage, or staples on hand, are listed separately so they can be checked rather than bought.
  * Ingredients marked "not listed" (e.g. "taco toppings") are returned
  * separately so the list can mention them. Lines carry their store section,
  * so the list can be grouped by it (see bySection in ingredients.js).
@@ -18,9 +18,9 @@ export function buildGroceryList(meals, recipesById, registry, inventory) {
       amount: n.math ? buyText(n) : n.used,
       used: n.used,
       usedAs: n.usedAs,
-      pantry: n.pantry,
+      haveStaple: n.haveStaple,
       detail: [n.math && detailText(n), n.storedOther.length && `${n.storedOther.join(' + ')} in storage doesn't convert, so isn't counted`].filter(Boolean).join('; '),
-      covered: n.pantry || (!!n.math && n.math.buyQty <= 0),
+      covered: n.haveStaple || (!!n.math && n.math.buyQty <= 0),
       unconverted: n.unconverted,
       sources: n.sources,
       section: n.section,
@@ -61,6 +61,6 @@ export function groceryListText({ groceries, pantry }, checked = () => false) {
   const toBuy = groceries.filter((l) => !checked(l))
   const toCheck = pantry.filter((l) => !checked(l))
   for (const group of bySection(toBuy)) sections.push([group.label, ...group.lines.map(line)].join('\n'))
-  if (toCheck.length) sections.push(['Pantry (check before buying)', ...toCheck.map(line)].join('\n'))
+  if (toCheck.length) sections.push(['Staples (check before buying)', ...toCheck.map(line)].join('\n'))
   return sections.join('\n\n')
 }

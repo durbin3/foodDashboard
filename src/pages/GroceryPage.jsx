@@ -7,7 +7,7 @@ import { mealName } from '../lib/meals.js'
 import { formatQuantity } from '../lib/quantity.js'
 import { navigate } from '../lib/route.js'
 import { cycleDays, cycleWarnings } from '../lib/schedule.js'
-import { AmountInput } from './StoragePage.jsx'
+import { AmountInput, LOCATIONS } from './StoragePage.jsx'
 
 // Two views of the same list: what's left to buy, and every ingredient the
 // meals use, where we mark what we already have (which goes to On hand).
@@ -16,8 +16,9 @@ const TABS = [
   ['ingredients', 'Ingredients'],
 ]
 
-/** Where a newly kept ingredient goes on On hand: meat that thaws in the freezer, other perishables in the fridge. */
-const placeFor = (info) => (info?.thaw ? 'freezer' : info?.shelfLifeDays ? 'fridge' : '')
+/** Where a newly kept ingredient goes on On hand: meat that thaws in the freezer, other perishables in the fridge, the rest in the pantry. */
+const placeFor = (info) => (info?.thaw ? 'freezer' : info?.shelfLifeDays ? 'fridge' : 'pantry')
+const placeHref = (location) => `/storage/${LOCATIONS.find((l) => l[0] === (location ?? ''))?.[2] ?? ''}`
 
 /**
  * Ticks are kept in this browser only, per shopping cycle, as { ingredientId: amount }.
@@ -68,15 +69,16 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
   const stored = (id) => inventory.items.map((item, index) => ({ item, index })).filter((s) => s.item.ingredientId === id)
   const setItems = (fn) => actions.updateInventory((inv) => ({ ...inv, items: fn(inv.items) }))
 
-  /** We have it: a staple goes in the pantry; anything else is kept as the full amount the meals use, to correct if it's less. */
+  /** We have it: a staple just is; anything else is kept as the full amount the meals use, to correct if it's less. */
   function keep(l) {
+    const location = placeFor(registry.ingredients[l.id])
     const item = l.staple
-      ? { ingredientId: l.id, location: 'pantry', added: today() }
+      ? { ingredientId: l.id, location, added: today() }
       : {
           ingredientId: l.id,
           qty: l.usedAs ? formatQuantity(l.usedAs.qty) : '',
           unit: l.usedAs?.unit ?? '',
-          location: placeFor(registry.ingredients[l.id]),
+          location,
           added: today(),
         }
     setItems((items) => [...items, item])
@@ -163,7 +165,7 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
             </option>
           ))}
         </select>
-        <label title="Usually have it: kept in the pantry, listed under Pantry to check before buying">
+        <label title="Had or not, no amounts; listed under Staples to check before buying">
           <input type="checkbox" checked={l.staple} disabled={!registered || l.notListed} onChange={(e) => actions.updateIngredient(l.id, { staple: e.target.checked || undefined })} /> Staple
         </label>
         <label title="Leave it off the grocery list">
@@ -193,8 +195,7 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
   /** An ingredient the meals use, ticked when we have some; how much we have is edited right here. */
   const haveLine = (l) => {
     const items = stored(l.id)
-    const inPantry = items.some((s) => s.item.location === 'pantry')
-    const counted = items.filter((s) => s.item.location !== 'pantry')
+    const counted = l.staple ? [] : items
     return (
       <li key={l.id} className={l.covered ? 'have' : ''}>
         <label className="g-check">
@@ -203,9 +204,9 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
         </label>
         <span className="g-amount">{l.used || <span className="muted">as needed</span>}</span>
         <span className="g-have small">
-          {inPantry ? (
-            <a className="muted" href="/storage/pantry">
-              in the pantry
+          {l.staple && items.length ? (
+            <a className="muted" href={placeHref(items[0].item.location)}>
+              have it
             </a>
           ) : counted.length === 1 ? (
             <>
@@ -303,7 +304,7 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
         <>
           {all.length === 0 && <p className="muted">Nothing to buy.</p>}
           {sections(list.groceries)}
-          {list.pantry.length > 0 && section('Pantry', list.pantry, '— check before buying')}
+          {list.pantry.length > 0 && section('Staples', list.pantry, '— check before buying')}
         </>
       ) : (
         sections(uses)

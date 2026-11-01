@@ -6,7 +6,7 @@ import { navigate } from '../lib/route.js'
 import { KNOWN_UNITS } from '../lib/units.js'
 
 // Where things are kept: [location saved on the item, label, tab in the URL].
-const LOCATIONS = [
+export const LOCATIONS = [
   ['fridge', 'Fridge', 'fridge'],
   ['freezer', 'Freezer', 'freezer'],
   ['pantry', 'Pantry', 'pantry'],
@@ -15,16 +15,15 @@ const LOCATIONS = [
 
 /**
  * What's already in the house (data/inventory.json), one tab per place it's
- * kept. The grocery list uses it before buying more. In the fridge and
- * freezer an item without an amount is just a reminder and counts as none;
- * the pantry has no amounts at all: listed means we have it.
+ * kept. The grocery list uses it before buying more. An item without an
+ * amount is just a reminder and counts as none, except for staples, which
+ * have no amounts at all: listed means we have it.
  */
 export default function StoragePage({ inventory, registry, tab, actions }) {
   const [name, setName] = useState('')
   const [qty, setQty] = useState('')
   const [unit, setUnit] = useState('')
   const [location, label] = LOCATIONS.find((l) => l[2] === tab) ?? LOCATIONS[0]
-  const pantry = location === 'pantry'
   const now = today()
   const byName = new Map(Object.entries(registry.ingredients).map(([id, info]) => [info.name.toLowerCase(), id]))
   const pickedId = byName.get(name.trim().toLowerCase())
@@ -32,8 +31,10 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
   const here = (item) => (item.location ?? '') === location
   const counts = Object.fromEntries(LOCATIONS.map(([loc]) => [loc, all.filter(({ item }) => (item.location ?? '') === loc).length]))
   const items = all.filter(({ item }) => here(item)).sort((a, b) => a.info.name.localeCompare(b.info.name))
-  // The pantry lists each ingredient once.
-  const already = pantry && items.some(({ item }) => item.ingredientId === pickedId)
+  const isStaple = (id) => !!registry.ingredients[id]?.staple
+  const staple = isStaple(pickedId)
+  // A staple is had or not, so it's listed once.
+  const already = staple && inventory.items.some((item) => item.ingredientId === pickedId)
 
   const setItems = (fn) => actions.updateInventory((inv) => ({ ...inv, items: fn(inv.items) }))
   const update = (index, patch) => setItems((all) => all.map((it, i) => (i === index ? { ...it, ...patch } : it)))
@@ -48,7 +49,7 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
   function add(e) {
     e.preventDefault()
     if (!pickedId || already) return
-    const item = pantry ? { ingredientId: pickedId, location, added: now } : { ingredientId: pickedId, qty: qty.trim(), unit: unit.trim(), location, added: now }
+    const item = staple ? { ingredientId: pickedId, location, added: now } : { ingredientId: pickedId, qty: qty.trim(), unit: unit.trim(), location, added: now }
     setItems((all) => [...all, item])
     setName('')
     setQty('')
@@ -84,7 +85,7 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
       </datalist>
       <form className="toolbar storage-add" onSubmit={add}>
         <input list="storage-ingredients" placeholder={`Add to ${label.toLowerCase()}…`} aria-label="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
-        {!pantry && (
+        {!staple && (
           <>
             <input className="num" placeholder="Amount" aria-label="Amount" title="Blank counts as none" value={qty} onChange={(e) => setQty(e.target.value)} />
             <input className="unit" list="storage-units" placeholder="each" aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
@@ -98,17 +99,6 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
 
       {items.length === 0 ? (
         <p className="muted">Nothing here.</p>
-      ) : pantry ? (
-        <ul className="pantry-list">
-          {items.map(({ item, index, info }) => (
-            <li key={`${item.ingredientId}-${index}`} className="tag static">
-              <a href={`/ingredients/${encodeURIComponent(item.ingredientId)}`}>{capitalize(info.name)}</a>
-              <button className="link" aria-label={`Out of ${info.name}`} title="Out of it" onClick={() => remove(index)}>
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
       ) : (
         <table className="storage-table">
           <thead>
@@ -128,7 +118,7 @@ export default function StoragePage({ inventory, registry, tab, actions }) {
                   <a href={`/ingredients/${encodeURIComponent(item.ingredientId)}`}>{capitalize(info.name)}</a>
                 </td>
                 <td>
-                  <AmountInput item={item} onChange={(patch) => update(index, patch)} />
+                  {isStaple(item.ingredientId) ? <span className="muted">have it</span> : <AmountInput item={item} onChange={(patch) => update(index, patch)} />}
                 </td>
                 <td>
                   <select aria-label={`Move ${info.name} to`} value={item.location ?? ''} onChange={(e) => update(index, { location: e.target.value })}>

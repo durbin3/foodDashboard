@@ -81,17 +81,25 @@ test('takeout buys nothing', () => {
   assert.deepEqual(computeNeeds([{ id: 't', takeout: 'Thai', scale: 1 }], {}, { ingredients: {} }, { items: [] }), computeNeeds([], {}, { ingredients: {} }, { items: [] }))
 })
 
-test('a pantry item covers whatever the meals use, and shopping leaves it alone', () => {
-  const registry = { ingredients: { cumin: { name: 'cumin' } } }
+test('a staple on hand covers whatever the meals use, and shopping leaves it alone', () => {
+  const registry = { ingredients: { cumin: { name: 'cumin', staple: true } } }
   const recipesById = { r: withNames({ id: 'r', name: 'R', ingredients: [ing('cumin', '2', 'tbsp')], steps: [] }, registry) }
   const inventory = { items: [{ ingredientId: 'cumin', location: 'pantry' }] }
   const meals = [{ id: 'm', recipeId: 'r', scale: 3 }]
   const [n] = computeNeeds(meals, recipesById, registry, inventory)
-  assert.equal(n.pantry, true)
+  assert.equal(n.haveStaple, true)
   assert.equal(n.math, null)
   const list = buildGroceryList(meals, recipesById, registry, inventory)
   assert.deepEqual([list.groceries.length, list.stored.map((l) => l.id)], [0, ['cumin']])
   assert.deepEqual(inventoryAfterShopping([n], inventory, '2026-11-01'), inventory)
+})
+
+test('in the pantry, anything but a staple counts by its amount', () => {
+  const registry = { ingredients: { rice: { name: 'rice' } } }
+  const recipesById = { r: withNames({ id: 'r', name: 'R', ingredients: [ing('rice', '2', 'cup')], steps: [] }, registry) }
+  const [n] = computeNeeds([{ id: 'm', recipeId: 'r', scale: 1 }], recipesById, registry, { items: [{ ingredientId: 'rice', qty: '1', unit: 'cup', location: 'pantry' }] })
+  assert.equal(n.haveStaple, false)
+  assert.deepEqual([n.math.haveQty, n.math.buyQty], [1, 1])
 })
 
 test('the amount used reads as one quantity when it can', () => {

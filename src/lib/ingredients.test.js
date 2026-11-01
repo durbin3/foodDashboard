@@ -45,5 +45,5 @@ test('a sold-as unit without an amount totals in that unit', () => {
 
 test('copied text lists groceries under their sections, then pantry', () => {
   const text = groceryListText(buildGroceryList(meals, recipesById, registry, { items: [] }))
-  assert.equal(text, 'Produce\n- Carrot: 2\n\nDairy & eggs\n- Butter: 2 stick\n\nPantry (check before buying)\n- Flour: 1 cup')
+  assert.equal(text, 'Produce\n- Carrot: 2\n\nDairy & eggs\n- Butter: 2 stick\n\nStaples (check before buying)\n- Flour: 1 cup')
 })
