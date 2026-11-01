@@ -1,3 +1,5 @@
+import { categoryOf } from './recipe.js'
+
 // A planned meal is a main recipe plus any sides attached to it:
 //   meal.sides = [{ recipeId, scale }]
 
@@ -26,7 +28,8 @@ export const mainsFor = (sideId, recipes) => recipes.filter((r) => (r.pairsWith 
 // record `trueServings` (what a batch really makes, as we eat it). Every
 // dinner eats SERVINGS_PER_DINNER of them. A meal that makes more than one
 // dinner's worth has leftover nights, which go on later days:
-// meal.leftovers = ['YYYY-MM-DD', …].
+// meal.leftovers = ['YYYY-MM-DD', …]. Desserts aren't dinner, so a batch of
+// cookies is one night however many it makes.
 
 // How long cooked leftovers keep in the fridge.
 export const LEFTOVER_DAYS = 4
@@ -49,6 +52,7 @@ export function mealServings(meal, recipe) {
   const batch = realServings(recipe)
   if (!batch) return null
   const servings = batch * (meal.scale ?? 1)
+  if (categoryOf(recipe) === 'dessert') return { servings, perMeal: per, nights: 1, leftovers: 0, spare: 0, guessed: recipe.trueServings == null }
   const nights = Math.max(1, Math.floor(servings / per + 1e-9))
   return { servings, perMeal: per, nights, leftovers: nights - 1, spare: Math.max(0, servings - nights * per), guessed: recipe.trueServings == null }
 }
