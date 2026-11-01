@@ -352,6 +352,13 @@ As built (`src/lib/match.js`, `src/lib/units.js`, `src/pages/IngredientsPage.jsx
 
 As built: **🥡 Takeout** next to Add on the plan's Meals section adds a takeout night named by what's typed (or "Takeout", opened to be named). It's a plan meal with `takeout: "<name>"` and no recipe. It drags onto a day like any meal and takes that day, so no meal is suggested there. It buys nothing (no grocery list, freshness, thaw or leftovers), isn't rated, and the scheduler doesn't place it. Its panel has the name, day and Remove. The shared calendar shows it as "Takeout: <name>".
 
+## Phase 12: On hand tabs and a yes/no pantry (done)
+
+As built (`src/pages/StoragePage.jsx`, `src/lib/needs.js`, tested in `needs.test.js`):
+
+- **Tabs.** On hand has a subtab per place: Fridge, Freezer, Pantry, Other (`/storage/<tab>`), each with its count. The add box adds to the open tab; "Move to" moves an item to another.
+- **Pantry is yes or no.** Spices, oils and the like are either in the house or not, so the Pantry tab lists names only, with x for "out of it". A pantry item covers whatever the meals use: its grocery line moves to "In storage", it costs nothing in meal suggestions, and "Done shopping" leaves it alone. Any amount already saved on a pantry item is ignored.
+
 ## Order and dependencies
 
 | Phase | Depends on | Delivers |
@@ -367,6 +374,7 @@ As built: **🥡 Takeout** next to Add on the plan's Meals section adds a takeou
 | 9 Ingredients page | 0 | List and settings panel, sold as, store sections on the grocery list |
 | 10 Duplicates, show-in units | 6.3, 9 | Flag and resolve near-duplicate ingredients; per-ingredient display units |
 | 11 Takeout | 1 | Named takeout nights on the plan |
+| 12 On hand tabs | 4 | Storage by place; pantry as have / don't have |
 
 Phase 6.3 (ingredient matching) doesn't depend on anything else and can be done early to clean up the current imports. Testing whether sites can be fetched (6.1) is also worth doing early, because it decides whether the crawler approach works at all.
 

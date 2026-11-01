@@ -615,3 +615,8 @@ a.button.primary { background: var(--accent); color: var(--accent-text); border-
 .meal-card.takeout { background: transparent; }
 .takeout-name { font-weight: 600; }
 .takeout-name input { font-weight: 600; width: 16em; max-width: 60vw; }
+
+/* Pantry: just what we have, as names. */
+.pantry-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pantry-list .tag { display: inline-flex; align-items: center; gap: 2px; }
+.pantry-list .tag button { padding: 0 0 0 4px; color: var(--muted); }

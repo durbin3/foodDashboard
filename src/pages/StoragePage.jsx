@@ -2,32 +2,38 @@ import { useEffect, useState } from 'react'
 import { daysBetween, formatDay, isISODate, today } from '../lib/plan.js'
 import { parseQuantity } from '../lib/quantity.js'
 import { capitalize } from '../lib/recipe.js'
+import { navigate } from '../lib/route.js'
 import { KNOWN_UNITS } from '../lib/units.js'
 
+// Where things are kept: [location saved on the item, label, tab in the URL].
 const LOCATIONS = [
-  ['fridge', 'Fridge'],
-  ['freezer', 'Freezer'],
-  ['pantry', 'Pantry'],
-  ['', 'Other'],
+  ['fridge', 'Fridge', 'fridge'],
+  ['freezer', 'Freezer', 'freezer'],
+  ['pantry', 'Pantry', 'pantry'],
+  ['', 'Other', 'other'],
 ]
-const LOCATION_ORDER = Object.fromEntries(LOCATIONS.map(([v], i) => [v, i]))
 
 /**
- * What's already in the house (data/inventory.json). The grocery list uses
- * it before buying more; an item without an amount is just a reminder and
- * counts as none.
+ * What's already in the house (data/inventory.json), one tab per place it's
+ * kept. The grocery list uses it before buying more. In the fridge and
+ * freezer an item without an amount is just a reminder and counts as none;
+ * the pantry has no amounts at all: listed means we have it.
  */
-export default function StoragePage({ inventory, registry, actions }) {
+export default function StoragePage({ inventory, registry, tab, actions }) {
   const [name, setName] = useState('')
   const [qty, setQty] = useState('')
   const [unit, setUnit] = useState('')
-  const [location, setLocation] = useState('fridge')
+  const [location, label] = LOCATIONS.find((l) => l[2] === tab) ?? LOCATIONS[0]
+  const pantry = location === 'pantry'
   const now = today()
   const byName = new Map(Object.entries(registry.ingredients).map(([id, info]) => [info.name.toLowerCase(), id]))
   const pickedId = byName.get(name.trim().toLowerCase())
-  const items = inventory.items
-    .map((item, index) => ({ item, index, info: registry.ingredients[item.ingredientId] ?? { name: item.ingredientId } }))
-    .sort((a, b) => (LOCATION_ORDER[a.item.location ?? ''] ?? 9) - (LOCATION_ORDER[b.item.location ?? ''] ?? 9) || a.info.name.localeCompare(b.info.name))
+  const all = inventory.items.map((item, index) => ({ item, index, info: registry.ingredients[item.ingredientId] ?? { name: item.ingredientId } }))
+  const here = (item) => (item.location ?? '') === location
+  const counts = Object.fromEntries(LOCATIONS.map(([loc]) => [loc, all.filter(({ item }) => (item.location ?? '') === loc).length]))
+  const items = all.filter(({ item }) => here(item)).sort((a, b) => a.info.name.localeCompare(b.info.name))
+  // The pantry lists each ingredient once.
+  const already = pantry && items.some(({ item }) => item.ingredientId === pickedId)
 
   const setItems = (fn) => actions.updateInventory((inv) => ({ ...inv, items: fn(inv.items) }))
   const update = (index, patch) => setItems((all) => all.map((it, i) => (i === index ? { ...it, ...patch } : it)))
@@ -41,8 +47,9 @@ export default function StoragePage({ inventory, registry, actions }) {
 
   function add(e) {
     e.preventDefault()
-    if (!pickedId) return
-    setItems((all) => [...all, { ingredientId: pickedId, qty: qty.trim(), unit: unit.trim(), location, added: now }])
+    if (!pickedId || already) return
+    const item = pantry ? { ingredientId: pickedId, location, added: now } : { ingredientId: pickedId, qty: qty.trim(), unit: unit.trim(), location, added: now }
+    setItems((all) => [...all, item])
     setName('')
     setQty('')
     setUnit('')
@@ -50,6 +57,18 @@ export default function StoragePage({ inventory, registry, actions }) {
 
   return (
     <section className="storage">
+      <nav className="subtabs" aria-label="Where it's kept">
+        {LOCATIONS.map(([loc, text, slug]) => (
+          <button
+            key={slug}
+            className={loc === location ? 'active' : ''}
+            aria-current={loc === location ? 'page' : undefined}
+            onClick={() => navigate(`/storage/${slug}`, { replace: true })}
+          >
+            {text} <span className="muted small">{counts[loc]}</span>
+          </button>
+        ))}
+      </nav>
       <datalist id="storage-ingredients">
         {Object.values(registry.ingredients)
           .map((i) => i.name)
@@ -64,31 +83,39 @@ export default function StoragePage({ inventory, registry, actions }) {
         ))}
       </datalist>
       <form className="toolbar storage-add" onSubmit={add}>
-        <input list="storage-ingredients" placeholder="Ingredient…" aria-label="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="num" placeholder="Amount" aria-label="Amount" title="Blank counts as none" value={qty} onChange={(e) => setQty(e.target.value)} />
-        <input className="unit" list="storage-units" placeholder="each" aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
-        <select aria-label="Where" value={location} onChange={(e) => setLocation(e.target.value)}>
-          {LOCATIONS.map(([v, label]) => (
-            <option key={v} value={v}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <button className="primary" disabled={!pickedId}>
+        <input list="storage-ingredients" placeholder={`Add to ${label.toLowerCase()}…`} aria-label="Ingredient" value={name} onChange={(e) => setName(e.target.value)} />
+        {!pantry && (
+          <>
+            <input className="num" placeholder="Amount" aria-label="Amount" title="Blank counts as none" value={qty} onChange={(e) => setQty(e.target.value)} />
+            <input className="unit" list="storage-units" placeholder="each" aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
+          </>
+        )}
+        <button className="primary" disabled={!pickedId || already}>
           Add
         </button>
         {name.trim() && !pickedId && <span className="field-warning">Pick an ingredient from the list (add new ones through a recipe).</span>}
       </form>
 
       {items.length === 0 ? (
-        <p className="muted">Nothing on hand.</p>
+        <p className="muted">Nothing here.</p>
+      ) : pantry ? (
+        <ul className="pantry-list">
+          {items.map(({ item, index, info }) => (
+            <li key={`${item.ingredientId}-${index}`} className="tag static">
+              <a href={`/ingredients/${encodeURIComponent(item.ingredientId)}`}>{capitalize(info.name)}</a>
+              <button className="link" aria-label={`Out of ${info.name}`} title="Out of it" onClick={() => remove(index)}>
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : (
         <table className="storage-table">
           <thead>
             <tr>
               <th>Ingredient</th>
               <th>Amount</th>
-              <th>Where</th>
+              <th>Move to</th>
               <th>Added</th>
               <th>Keeps</th>
               <th />
@@ -104,10 +131,10 @@ export default function StoragePage({ inventory, registry, actions }) {
                   <AmountInput item={item} onChange={(patch) => update(index, patch)} />
                 </td>
                 <td>
-                  <select aria-label={`Where ${info.name} is`} value={item.location ?? ''} onChange={(e) => update(index, { location: e.target.value })}>
-                    {LOCATIONS.map(([v, label]) => (
+                  <select aria-label={`Move ${info.name} to`} value={item.location ?? ''} onChange={(e) => update(index, { location: e.target.value })}>
+                    {LOCATIONS.map(([v, text]) => (
                       <option key={v} value={v}>
-                        {label}
+                        {text}
                       </option>
                     ))}
                   </select>

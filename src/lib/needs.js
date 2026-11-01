@@ -8,11 +8,17 @@
 // every amount converts to that unit. When an ingredient has no pack size and
 // nothing in storage, there's nothing to subtract or round, and it's listed
 // exactly as the recipes add up.
+//
+// The pantry is different: spices, oils and the like are either in the house
+// or not, so a pantry item has no amount and covers whatever the meals use.
 
 import { mealParts } from './meals.js'
 import { formatQuantity, normalizeUnit, parseQuantity } from './quantity.js'
 import { activeIngredients, capitalize } from './recipe.js'
 import { BUILTIN_CONVERSIONS, combineAmounts, reachable, unitGraph } from './units.js'
+
+/** Storage items in the pantry say only that we have the ingredient, whatever their amount. */
+export const inPantry = (item) => item.location === 'pantry'
 
 export const itemKey = (item) => String(item ?? '').trim().toLowerCase()
 
@@ -52,9 +58,10 @@ const EPS = 1e-9
 
 /**
  * One entry per ingredient the meals use:
- *   { id, name, sources, section, staple, notListed, used, unconverted, storedOther,
+ *   { id, name, sources, section, staple, notListed, pantry, used, unconverted, storedOther,
  *     math: null | { base, usedQty, haveQty, buyQty, leftoverQty, packs, pack } }
- * `used` is the recipes' total as text. `math` is set when there's a pack size
+ * `used` is the recipes' total as text. `pantry` is true when it's in the
+ * pantry, which covers it. Otherwise `math` is set when there's a pack size
  * or storage to account for and everything converts to one unit.
  */
 export function computeNeeds(meals, recipesById, registry, inventory) {
@@ -73,6 +80,7 @@ export function computeNeeds(meals, recipesById, registry, inventory) {
       section: info.section ?? null,
       staple: !!info.staple,
       notListed: !!info.notListed,
+      pantry: stored.some((s) => s.ingredientId === agg.id && inPantry(s)),
       thaw: !!info.thaw,
       used: formatAmounts(usedAmounts, agg.other),
       unconverted: usedAmounts.length > 1,
@@ -83,10 +91,11 @@ export function computeNeeds(meals, recipesById, registry, inventory) {
       showAs,
     }
 
+    if (entry.pantry) return entry
     const packQty = parseQuantity(info.purchase?.qty)
     const pack = packQty > 0 ? { qty: packQty, unit: normalizeUnit(info.purchase.unit) } : null
     // Storage without an amount is a note to self, not something to count.
-    const have = stored.filter((s) => s.ingredientId === agg.id && parseQuantity(s.qty) > 0)
+    const have = stored.filter((s) => s.ingredientId === agg.id && !inPantry(s) && parseQuantity(s.qty) > 0)
     const units = [...agg.amounts.keys()]
     if ((!pack && !have.length) || agg.other.size || !units.length) return entry
 
@@ -112,20 +121,20 @@ export const amountText = (entry, qty) =>
 /**
  * Storage after a shopping trip for these needs: each ingredient that had
  * storage or a pack size is set to what will be left once the meals are made.
- * Other items (no amount, units that don't convert, ingredients not used) are kept.
+ * Other items (pantry, no amount, units that don't convert, ingredients not used) are kept.
  */
 export function inventoryAfterShopping(needs, inventory, shoppingDate) {
   const items = inventory?.items ?? []
   const counted = new Map(needs.filter((n) => n.math).map((n) => [n.id, n]))
   const kept = items.filter((s) => {
     const n = counted.get(s.ingredientId)
-    if (!n || !(parseQuantity(s.qty) > 0)) return true
+    if (!n || inPantry(s) || !(parseQuantity(s.qty) > 0)) return true
     return !reachable(n.edges, n.math.base).has(normalizeUnit(s.unit))
   })
   const added = [...counted.values()]
     .filter((n) => n.math.leftoverQty > EPS)
     .map((n) => {
-      const before = items.find((s) => s.ingredientId === n.id)
+      const before = items.find((s) => s.ingredientId === n.id && !inPantry(s))
       return {
         id: globalThis.crypto?.randomUUID?.(),
         ingredientId: n.id,

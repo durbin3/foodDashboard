@@ -6,7 +6,7 @@
 //
 // "Things to buy" counts each new ingredient (or, for ingredients sold in
 // packs, each extra pack). Pantry staples, ingredients left off the list,
-// and anything already covered by storage or by leftovers from packs being
+// anything on hand in the pantry, and anything already covered by storage or by leftovers from packs being
 // bought anyway cost nothing, which is what favours meals sharing ingredients.
 
 import { computeNeeds } from './needs.js'
@@ -22,7 +22,7 @@ const UNRATED = 3
 function purchases(meals, recipesById, registry, inventory) {
   const out = {}
   for (const n of computeNeeds(meals, recipesById, registry, inventory)) {
-    if (n.staple || n.notListed) continue
+    if (n.staple || n.notListed || n.pantry) continue
     if (n.math) {
       if (n.math.buyQty > 0) out[n.id] = n.math.packs ?? 1
     } else out[n.id] = 1

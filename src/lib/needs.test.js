@@ -80,3 +80,16 @@ test('done shopping replaces counted storage with the leftovers and keeps the re
 test('takeout buys nothing', () => {
   assert.deepEqual(computeNeeds([{ id: 't', takeout: 'Thai', scale: 1 }], {}, { ingredients: {} }, { items: [] }), computeNeeds([], {}, { ingredients: {} }, { items: [] }))
 })
+
+test('a pantry item covers whatever the meals use, and shopping leaves it alone', () => {
+  const registry = { ingredients: { cumin: { name: 'cumin' } } }
+  const recipesById = { r: withNames({ id: 'r', name: 'R', ingredients: [ing('cumin', '2', 'tbsp')], steps: [] }, registry) }
+  const inventory = { items: [{ ingredientId: 'cumin', location: 'pantry' }] }
+  const meals = [{ id: 'm', recipeId: 'r', scale: 3 }]
+  const [n] = computeNeeds(meals, recipesById, registry, inventory)
+  assert.equal(n.pantry, true)
+  assert.equal(n.math, null)
+  const list = buildGroceryList(meals, recipesById, registry, inventory)
+  assert.deepEqual([list.groceries.length, list.stored.map((l) => l.id)], [0, ['cumin']])
+  assert.deepEqual(inventoryAfterShopping([n], inventory, '2026-11-01'), inventory)
+})

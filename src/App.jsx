@@ -384,7 +384,7 @@ export default function App() {
     content = <IngredientsPage recipes={recipes} registry={registry} focus={param} actions={actions} />
   } else if (page === 'storage') {
     title = 'On hand'
-    content = <StoragePage inventory={inventory} registry={registry} actions={actions} />
+    content = <StoragePage inventory={inventory} registry={registry} tab={param} actions={actions} />
   } else if (page === 'settings') {
     title = 'Settings'
     content = <SettingsPage settings={settings} actions={actions} />
