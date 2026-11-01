@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from './api.js'
 import { cycleStart, formatCycle, formatDay, moveMeal, normalizePlan, today } from './lib/plan.js'
+import { mealName, TAKEOUT } from './lib/meals.js'
 import { recentMeal } from './lib/ratings.js'
 import { currentUrl, onLinkClick, upgradeHashUrl } from './lib/route.js'
 import { categoryOf, newRecipe, withNames } from './lib/recipe.js'
@@ -196,6 +197,12 @@ export default function App() {
       updatePlan((p) => ({ ...p, meals: [...p.meals, meal] }))
       return meal.id
     },
+    /** Adds a takeout night to the cycle being planned, not on a day yet unless `date` is given. Returns its id. */
+    addTakeout: (name, { date = null } = {}) => {
+      const meal = { id: crypto.randomUUID(), takeout: name.trim() || TAKEOUT, cycle, date, scale: 1 }
+      updatePlan((p) => ({ ...p, meals: [...p.meals, meal] }))
+      return meal.id
+    },
     /** Adds several recipes to the cycle being planned in one change, with one Undo. */
     addMeals: (recipeIds) => {
       const meals = recipeIds.map((recipeId) => ({ id: crypto.randomUUID(), recipeId, cycle, date: null, scale: 1 }))
@@ -235,7 +242,7 @@ export default function App() {
         return { ...p, days: next ? { ...days, [date]: next } : days }
       }),
     removeMeal: (meal) => {
-      notify(`Removed ${recipeName(meal.recipeId)} from the plan.`, { undo: () => restoreMeals([meal]) })
+      notify(`Removed ${mealName(meal, recipesById)} from the plan.`, { undo: () => restoreMeals([meal]) })
       return removeMeals([meal.id])
     },
     clearMeals: (meals) => {

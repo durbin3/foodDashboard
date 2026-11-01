@@ -10,7 +10,7 @@
 // account for variety. Leftover nights of placed meals are then suggested for
 // the days still empty soon after.
 
-import { LEFTOVER_DAYS, leftoversToPlace, mealEffort, mealParts, mealServings } from './meals.js'
+import { LEFTOVER_DAYS, leftoversToPlace, mealEffort, mealName, mealParts, mealServings } from './meals.js'
 import { addDays, cycleDates, daysBetween, formatDay, weekdayKey } from './plan.js'
 import { activeIngredients, capitalize } from './recipe.js'
 
@@ -57,7 +57,7 @@ export function mealFacts(meal, recipesById, registry) {
   return {
     id: meal.id,
     recipeId: meal.recipeId,
-    name: recipesById[meal.recipeId]?.name ?? meal.recipeId,
+    name: mealName(meal, recipesById),
     effort: mealEffort(meal, recipesById),
     proteins,
     perishables: [...perishables.values()],
@@ -154,12 +154,13 @@ export function freeDays(days, meals, now) {
 /**
  * Best days for the cycle's meals that aren't on a day yet, given the ones
  * that are. Returns { [mealId]: date | null } (null: no free day left for it).
+ * Takeout isn't scheduled: we pick its night ourselves.
  */
 export function recommend({ meals, days, now, recipesById, registry, weights }) {
   const facts = new Map(meals.map((m) => [m.id, mealFacts(m, recipesById, registry)]))
   const placed = meals.filter((m) => m.date)
   // Stable order, so the same inputs always give the same answer.
-  const open = meals.filter((m) => !m.date).sort((a, b) => facts.get(a.id).name.localeCompare(facts.get(b.id).name) || a.id.localeCompare(b.id))
+  const open = meals.filter((m) => !m.date && !m.takeout).sort((a, b) => facts.get(a.id).name.localeCompare(facts.get(b.id).name) || a.id.localeCompare(b.id))
   if (!open.length) return {}
   const free = freeDays(days, meals, now)
   const byDate = new Map(days.map((d) => [d.date, d]))
@@ -212,7 +213,7 @@ export function recommend({ meals, days, now, recipesById, registry, weights }) 
 // Only the weights that affect which day a meal goes on (cost and recency rank
 // meal suggestions instead), and each day's effort allowed (null: no cooking).
 const settingsKey = (days, { weights: { effort, freshness, variety } }) => JSON.stringify([days.map((d) => d.budget), effort, freshness, variety])
-const mealKey = (m, recipesById) => JSON.stringify([m.recipeId, (m.sides ?? []).map((s) => s.recipeId), mealEffort(m, recipesById)])
+const mealKey = (m, recipesById) => (m.takeout ? '"takeout"' : JSON.stringify([m.recipeId, (m.sides ?? []).map((s) => s.recipeId), mealEffort(m, recipesById)]))
 
 export function buildRecommendation({ meals, days, now, recipesById, registry, settings }) {
   return {
@@ -234,7 +235,8 @@ export function recommendationStillFits(rec, { meals, days, now, recipesById, se
     if (m.id in rec.placed) {
       // Already on a day when this was worked out: must still be there.
       if (m.date !== rec.placed[m.id]) return false
-    } else if (!(m.id in rec.days)) return false
+    } else if (m.takeout && !m.date) continue
+    else if (!(m.id in rec.days)) return false
     else if (m.date) {
       // Placed since: fine only if it went where recommended.
       if (m.date !== rec.days[m.id]) return false

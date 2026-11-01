@@ -348,6 +348,10 @@ As built (`src/lib/match.js`, `src/lib/units.js`, `src/pages/IngredientsPage.jsx
 - **Merging** (from a pair or Merge into…) says up front, and in the Undo toast, that the old name becomes another name of the one kept. The server already kept it as an alias.
 - **Show in** (`showAs: [{ unit, from?: { qty, unit } }]`, under Units). The row with the largest "from" an amount reaches wins, and a row without one covers the rest: butter as `stick from 1/2 cup` and `tbsp` reads 1 cup as 2 sticks and 1/4 cup as 4 tbsp. It applies to recipe amounts (ingredient list and step uses; clicking an amount still picks another unit) and to grocery list totals, where a Sold as unit wins. A show-in unit the recipes' units can't convert to is flagged. "sticks" now reads as the unit "stick".
 
+## Phase 11: Takeout nights (done)
+
+As built: **🥡 Takeout** next to Add on the plan's Meals section adds a takeout night named by what's typed (or "Takeout", opened to be named). It's a plan meal with `takeout: "<name>"` and no recipe. It drags onto a day like any meal and takes that day, so no meal is suggested there. It buys nothing (no grocery list, freshness, thaw or leftovers), isn't rated, and the scheduler doesn't place it. Its panel has the name, day and Remove. The shared calendar shows it as "Takeout: <name>".
+
 ## Order and dependencies
 
 | Phase | Depends on | Delivers |
@@ -362,6 +366,7 @@ As built (`src/lib/match.js`, `src/lib/units.js`, `src/pages/IngredientsPage.jsx
 | 8 Shared calendar | 1, 3 (thaw reminders), 7 (leftovers) | The plan in a shared Google Calendar |
 | 9 Ingredients page | 0 | List and settings panel, sold as, store sections on the grocery list |
 | 10 Duplicates, show-in units | 6.3, 9 | Flag and resolve near-duplicate ingredients; per-ingredient display units |
+| 11 Takeout | 1 | Named takeout nights on the plan |
 
 Phase 6.3 (ingredient matching) doesn't depend on anything else and can be done early to clean up the current imports. Testing whether sites can be fetched (6.1) is also worth doing early, because it decides whether the crawler approach works at all.
 

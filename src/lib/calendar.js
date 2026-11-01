@@ -7,6 +7,7 @@
 import { cycleDays, cycleWarnings } from './schedule.js'
 import { addDays } from './plan.js'
 import { formatMinutes } from './recipe.js'
+import { mealName, TAKEOUT } from './meals.js'
 
 /** The tag every event this app writes carries, so it never touches anything else on the calendar. */
 export const APP_TAG = 'food-dashboard'
@@ -22,7 +23,9 @@ export function calendarEvents({ plan, recipesById, registry, settings, from }) 
     if (!m.date) continue
     const recipe = recipesById[m.recipeId]
     const sides = (m.sides ?? []).map((s) => name(s.recipeId))
-    if (m.date >= from) {
+    if (m.date >= from && m.takeout) {
+      events.push({ key: `meal:${m.id}`, date: m.date, summary: m.takeout === TAKEOUT ? TAKEOUT : `${TAKEOUT}: ${m.takeout}`, description: '' })
+    } else if (m.date >= from) {
       const lines = []
       const times = [
         recipe?.prepMinutes != null && `Prep ${formatMinutes(recipe.prepMinutes)}`,
@@ -33,7 +36,7 @@ export function calendarEvents({ plan, recipesById, registry, settings, from }) 
       events.push({
         key: `meal:${m.id}`,
         date: m.date,
-        summary: [name(m.recipeId), ...sides].join(' + '),
+        summary: [mealName(m, recipesById), ...sides].join(' + '),
         description: lines.join('\n'),
       })
     }

@@ -122,3 +122,16 @@ test('leftover nights take their day and are suggested soon after cooking', () =
   assert.match(byMeal.a[0], /3 nights planned, makes 2/)
   assert.match(byMeal.a[1], /over 4 days old/)
 })
+
+test('takeout takes its day but is never scheduled', () => {
+  const takeout = { id: 't', takeout: 'Thai', cycle, date: null, scale: 1 }
+  const placed = { ...takeout, id: 'p', date: '2026-10-26' }
+  const meals = [takeout, placed, meal('a', 'soup')]
+  const rec = buildRecommendation(ctx(meals))
+  assert.equal('t' in rec.days, false)
+  assert.notEqual(rec.days.a, '2026-10-26')
+  assert.equal(freeDays(days, meals, now).some((d) => d.date === '2026-10-26'), false)
+  // An unscheduled takeout doesn't make the saved suggestion stale.
+  assert.equal(recommendationStillFits(rec, ctx(meals)), true)
+  assert.deepEqual(cycleWarnings(ctx(meals)), { byMeal: {}, thaw: {} })
+})

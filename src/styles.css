@@ -610,3 +610,8 @@ a.button.primary { background: var(--accent); color: var(--accent-text); border-
 /* A small heading over a group of cards in the Meals list, with its action beside it. */
 .pool-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 0; font-weight: 600; }
 .view-servings { margin: -8px 0 16px; }
+
+/* Takeout: a night someone else cooks, so it sits flat on the day. */
+.meal-card.takeout { background: transparent; }
+.takeout-name { font-weight: 600; }
+.takeout-name input { font-weight: 600; width: 16em; max-width: 60vw; }

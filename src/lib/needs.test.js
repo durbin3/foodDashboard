@@ -76,3 +76,7 @@ test('done shopping replaces counted storage with the leftovers and keeps the re
     'rice:5 lb:pantry:', // lb doesn't convert to the recipe's cups: left alone
   ])
 })
+
+test('takeout buys nothing', () => {
+  assert.deepEqual(computeNeeds([{ id: 't', takeout: 'Thai', scale: 1 }], {}, { ingredients: {} }, { items: [] }), computeNeeds([], {}, { ingredients: {} }, { items: [] }))
+})

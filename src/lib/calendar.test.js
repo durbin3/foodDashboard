@@ -54,3 +54,12 @@ test('diff inserts new, updates changed, removes gone and duplicate events', () 
   assert.deepEqual(update, [{ id: '2', event: wanted[1] }])
   assert.deepEqual(remove.sort(), ['3', '4'])
 })
+
+test('takeout nights show as takeout', () => {
+  const meals = [
+    { id: 't', takeout: 'Thai Palace', cycle, date: '2026-10-28', scale: 1 },
+    { id: 'u', takeout: 'Takeout', cycle, date: '2026-10-29', scale: 1 },
+  ]
+  const events = calendarEvents({ plan: { meals, days: {} }, recipesById, registry, settings, from: cycle })
+  assert.deepEqual(events.map((e) => e.summary), ['Takeout: Thai Palace', 'Takeout'])
+})

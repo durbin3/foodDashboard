@@ -3,6 +3,7 @@ import { buildGroceryList, groceryListText } from '../lib/grocery.js'
 import { bySection, STORE_SECTIONS } from '../lib/ingredients.js'
 import { computeNeeds, inventoryAfterShopping } from '../lib/needs.js'
 import { addDays, CYCLE_DAYS, cycleStart, formatCycle, formatDay, mealsForCycle } from '../lib/plan.js'
+import { mealName } from '../lib/meals.js'
 import { cycleDays, cycleWarnings } from '../lib/schedule.js'
 
 /**
@@ -37,7 +38,8 @@ export default function GroceryPage({ plan, cycle, settings, recipesById, regist
   const [copied, setCopied] = useState(false)
   const [editing, setEditing] = useState(false)
   const [ticks, setTicks] = useTicks(cycle)
-  const entries = mealsForCycle(plan, cycle).sort((a, b) => (a.date ?? '~').localeCompare(b.date ?? '~'))
+  // Takeout buys nothing, so it isn't one of the meals the list is from.
+  const entries = mealsForCycle(plan, cycle).filter((m) => !m.takeout).sort((a, b) => (a.date ?? '~').localeCompare(b.date ?? '~'))
   const list = buildGroceryList(entries, recipesById, registry, inventory)
   const shopped = (inventory.shopped ?? []).includes(cycle)
   const shoppingDate = addDays(cycle, -1)
@@ -236,7 +238,7 @@ function CycleNotes({ meals, days, recipesById, registry, settings }) {
         ))}
         {stale.map((m) => (
           <li key={m.id}>
-            ⚠ {recipesById[m.recipeId]?.name ?? m.recipeId}: {byMeal[m.id].join(' ')}
+            ⚠ {mealName(m, recipesById)}: {byMeal[m.id].join(' ')}
           </li>
         ))}
       </ul>

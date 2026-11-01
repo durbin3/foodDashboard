@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatQuantity } from '../lib/quantity.js'
 import { addDays, CYCLE_DAYS, cycleStart, formatCycle, formatDay, formatMonthDay, formatShortDay, mealsForCycle, today } from '../lib/plan.js'
-import { leftoversToPlace, mealEffort, mealServings, pairedSides, realServings } from '../lib/meals.js'
+import { leftoversToPlace, mealEffort, mealServings, pairedSides, realServings, TAKEOUT } from '../lib/meals.js'
 import { categoryOf, formatMinutes, totalMinutes } from '../lib/recipe.js'
 import { formatRating } from '../lib/ratings.js'
 import { buildRecommendation, cycleDays, cycleWarnings, freeDays, recommendationStillFits, suggestLeftovers } from '../lib/schedule.js'
@@ -15,6 +15,7 @@ import ServingsEditor from './ServingsEditor.jsx'
  * than one dinner have leftover nights, which drag onto later days too.
  * Clicking a meal opens a panel with the same moves (for touch screens and
  * keyboards), its scale and servings, and ratings once it's been made.
+ * Takeout nights are named by us, take a day, and need no cooking or shopping.
  */
 export default function PlanPage({ plan, cycle, settings, recipes, recipesById, registry, inventory, actions }) {
   const [recipeText, setRecipeText] = useState('')
@@ -32,7 +33,7 @@ export default function PlanPage({ plan, cycle, settings, recipes, recipesById, 
   const context = { meals, days: cycleInfo, now, recipesById, registry, settings }
   const fits = recommendationStillFits(stored, context)
   const fresh = useMemo(
-    () => (fits || !meals.some((m) => !m.date) || !freeDays(cycleInfo, meals, now).length ? null : buildRecommendation(context)),
+    () => (fits || !meals.some((m) => !m.date && !m.takeout) || !freeDays(cycleInfo, meals, now).length ? null : buildRecommendation(context)),
     [fits, plan, cycle, settings, recipesById, registry, now],
   )
   const rec = fits ? stored : fresh
@@ -85,8 +86,16 @@ export default function PlanPage({ plan, cycle, settings, recipes, recipesById, 
     recipeInput.current?.focus()
   }
 
+  /** A takeout night named by what's typed (unless it's a recipe's name); with nothing typed, it opens to be named. */
+  function addTakeout() {
+    const name = picked ? '' : recipeText.trim()
+    const id = actions.addTakeout(name)
+    if (!name) setSelectedId(id)
+    setRecipeText('')
+  }
+
   const budget = (date) => cycleInfo.find((d) => d.date === date)?.budget ?? null
-  const needsRating = (m) => m.date && m.date < now && settings.people.some((p) => m.ratings?.[p] == null)
+  const needsRating = (m) => !m.takeout && m.date && m.date < now && settings.people.some((p) => m.ratings?.[p] == null)
 
   /** Moves one leftover night of `meal` from `from` (null: not on a day yet) to `to` (null: off its day). */
   function moveLeftover(meal, from, to) {
@@ -134,7 +143,7 @@ export default function PlanPage({ plan, cycle, settings, recipes, recipesById, 
       recipe={recipesById[m.recipeId]}
       recipesById={recipesById}
       budget={date ? budget(date) : null}
-      noCook={!!date && budget(date) == null}
+      noCook={!!date && budget(date) == null && !m.takeout}
       needsRating={needsRating(m)}
       warnings={warnings.byMeal[m.id]}
       servings={servingsOf(m)}
@@ -284,6 +293,9 @@ export default function PlanPage({ plan, cycle, settings, recipes, recipesById, 
               />
               <button className="primary" disabled={!picked}>
                 Add
+              </button>
+              <button type="button" title={`Add a takeout night${picked || !recipeText.trim() ? '' : `: ${recipeText.trim()}`}`} onClick={addTakeout}>
+                🥡 {TAKEOUT}
               </button>
             </form>
           </div>
@@ -520,7 +532,7 @@ function MealCard({ meal, recipe, recipesById, budget, noCook, needsRating, warn
   const sideNames = (meal.sides ?? []).map((s) => recipesById[s.recipeId]?.name).filter(Boolean)
   return (
     <div
-      className={`meal-card ${selected ? 'selected' : ''} ${over ? 'over' : ''} ${warnings ? 'stale' : ''}`}
+      className={`meal-card ${selected ? 'selected' : ''} ${over ? 'over' : ''} ${warnings ? 'stale' : ''} ${meal.takeout ? 'takeout' : ''}`}
       draggable
       role="button"
       tabIndex={0}
@@ -538,7 +550,7 @@ function MealCard({ meal, recipe, recipesById, budget, noCook, needsRating, warn
       {onRemove && (
         <button
           className="link meal-remove"
-          aria-label={`Remove ${recipe?.name ?? meal.recipeId} from the plan`}
+          aria-label={`Remove ${meal.takeout ?? recipe?.name ?? meal.recipeId} from the plan`}
           title="Remove from the plan"
           onClick={(e) => {
             e.stopPropagation()
@@ -549,27 +561,31 @@ function MealCard({ meal, recipe, recipesById, budget, noCook, needsRating, warn
           ×
         </button>
       )}
-      <span className="meal-name">{recipe?.name ?? `Missing recipe: ${meal.recipeId}`}</span>
+      <span className="meal-name">{meal.takeout ? `🥡 ${meal.takeout}` : (recipe?.name ?? `Missing recipe: ${meal.recipeId}`)}</span>
       {sideNames.length > 0 && <span className="meal-sides">+ {sideNames.join(', ')}</span>}
-      <span className="meal-meta muted">
+      {!meal.takeout && <span className="meal-meta muted">
         {effort > 0 && <span className={over ? 'effort-over' : undefined}>effort {effort}</span>}
         {effort > 0 && meta.some(Boolean) && ' · '}
         {meta.filter(Boolean).join(' · ')}
         {noCook && <span className="warn"> · no-cook day</span>}
         {warnings && <span className="warn"> · ⚠ freshness</span>}
         {needsRating && <span className="pill">rate</span>}
-      </span>
+      </span>}
     </div>
   )
 }
 
 function MealPanel({ meal, recipe, recipesById, sides, days, budget, warnings, servings, leftoverSuggestion, onLeftover, suggestion, people, now, actions, onClose }) {
   const madeIt = meal.date && meal.date <= now
-  const name = recipe?.name ?? meal.recipeId
+  const name = meal.takeout ?? recipe?.name ?? meal.recipeId
   return (
     <div className="meal-panel" role="region" aria-label={`Options for ${name}`}>
       <div className="panel-row">
-        <strong>{recipe ? <a href={`/recipe/${recipe.id}`}>{name}</a> : name}</strong>
+        {meal.takeout ? (
+          <TakeoutName meal={meal} actions={actions} />
+        ) : (
+          <strong>{recipe ? <a href={`/recipe/${recipe.id}`}>{name}</a> : name}</strong>
+        )}
         <label className="small">
           Day{' '}
           <select value={meal.date ?? ''} onChange={(e) => actions.updateMeal(meal.id, { date: e.target.value || null })}>
@@ -577,7 +593,7 @@ function MealPanel({ meal, recipe, recipesById, sides, days, budget, warnings, s
             {days.map((d) => (
               <option key={d} value={d}>
                 {formatDay(d)}
-                {budget(d) == null ? ' (no cooking)' : ` (effort ≤ ${budget(d)})`}
+                {budget(d) == null ? ' (no cooking)' : meal.takeout ? '' : ` (effort ≤ ${budget(d)})`}
               </option>
             ))}
           </select>
@@ -587,7 +603,7 @@ function MealPanel({ meal, recipe, recipesById, sides, days, budget, warnings, s
             Place on {formatDay(suggestion)} (suggested)
           </button>
         )}
-        <ScaleInput meal={meal} recipe={recipe} actions={actions} />
+        {!meal.takeout && <ScaleInput meal={meal} recipe={recipe} actions={actions} />}
         <span className="spacer" />
         <button
           onClick={() => {
@@ -606,7 +622,7 @@ function MealPanel({ meal, recipe, recipesById, sides, days, budget, warnings, s
           ⚠ {w}
         </p>
       ))}
-      <SidesRow meal={meal} recipe={recipe} recipesById={recipesById} sides={sides} actions={actions} />
+      {!meal.takeout && <SidesRow meal={meal} recipe={recipe} recipesById={recipesById} sides={sides} actions={actions} />}
       {recipe && (
         <ServingsRow
           meal={meal}
@@ -620,7 +636,7 @@ function MealPanel({ meal, recipe, recipesById, sides, days, budget, warnings, s
           actions={actions}
         />
       )}
-      {madeIt && (
+      {madeIt && !meal.takeout && (
         <div className="panel-row ratings-row">
           <span className="small">How was it?</span>
           {people.map((p) => (
@@ -767,6 +783,31 @@ function ScaleInput({ meal, recipe, actions }) {
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       />{' '}
       <span className="muted">{realServings(recipe) ? `${formatQuantity(realServings(recipe) * scale)} servings` : ''}</span>
+    </label>
+  )
+}
+
+/** A takeout night's name, edited in place; a blank name goes back to "Takeout". It opens focused while it's still the default. */
+function TakeoutName({ meal, actions }) {
+  const [text, setText] = useState(meal.takeout)
+  useEffect(() => setText(meal.takeout), [meal.takeout])
+  const commit = () => {
+    const name = text.trim() || TAKEOUT
+    setText(name)
+    if (name !== meal.takeout) actions.updateMeal(meal.id, { takeout: name })
+  }
+  return (
+    <label className="takeout-name">
+      🥡{' '}
+      <input
+        aria-label="Takeout from"
+        value={text}
+        autoFocus={meal.takeout === TAKEOUT}
+        onFocus={(e) => meal.takeout === TAKEOUT && e.target.select()}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
     </label>
   )
 }

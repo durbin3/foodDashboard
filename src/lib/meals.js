@@ -2,9 +2,18 @@ import { categoryOf } from './recipe.js'
 
 // A planned meal is a main recipe plus any sides attached to it:
 //   meal.sides = [{ recipeId, scale }]
+// or a takeout night, named by us and with no recipe: meal.takeout = 'Thai'.
+// Takeout takes its day like any dinner but buys nothing and isn't scheduled
+// for us.
 
-/** The main and its sides as { recipeId, scale } parts, for anything that counts ingredients. */
-export const mealParts = (meal) => [{ recipeId: meal.recipeId, scale: meal.scale }, ...(meal.sides ?? [])]
+/** The main and its sides as { recipeId, scale } parts, for anything that counts ingredients. None for takeout. */
+export const mealParts = (meal) => (meal.takeout ? [] : [{ recipeId: meal.recipeId, scale: meal.scale }, ...(meal.sides ?? [])])
+
+/** What to call a planned meal: the takeout's name or the main recipe's. */
+export const mealName = (meal, recipesById) => meal.takeout ?? recipesById[meal.recipeId]?.name ?? meal.recipeId
+
+// The name a takeout night gets when none is typed.
+export const TAKEOUT = 'Takeout'
 
 /**
  * How much work the whole meal is: the main's effort, plus 1 when a side is
