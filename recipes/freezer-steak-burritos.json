@@ -41,7 +41,7 @@
       "original": {
         "quantity": "3",
         "unit": "cup",
-        "ingredientId": "cooked-steak",
+        "ingredientId": "steak",
         "note": "cubed (2-3 cups)"
       },
       "modified": null
@@ -63,7 +63,7 @@
       "original": {
         "quantity": "1",
         "unit": "",
-        "ingredientId": "red-onion",
+        "ingredientId": "onion",
         "note": "diced"
       },
       "modified": null

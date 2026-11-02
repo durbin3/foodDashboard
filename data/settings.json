@@ -3,7 +3,7 @@
     "Eric",
     "Sarah"
   ],
-  "cycleStart": "2026-10-26",
+  "cycleStart": "2026-10-19",
   "dayEffort": {
     "mon": 3,
     "tue": 3,
@@ -13,9 +13,7 @@
     "sat": 4,
     "sun": 4
   },
-  "noCookDays": [
-    "thu"
-  ],
+  "noCookDays": [],
   "weights": {
     "effort": 1,
     "freshness": 1,

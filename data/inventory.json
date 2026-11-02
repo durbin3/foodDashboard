@@ -1,0 +1,215 @@
+{
+  "items": [
+    {
+      "ingredientId": "chicken-breast",
+      "qty": "2",
+      "unit": "",
+      "location": "freezer",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "pork-chop",
+      "qty": "3",
+      "unit": "",
+      "location": "freezer",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "pork-chop",
+      "qty": "2",
+      "unit": "",
+      "location": "fridge",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "pork-butt-roast",
+      "qty": "1",
+      "unit": "lb",
+      "location": "freezer",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "ground-beef",
+      "qty": "1.5",
+      "unit": "lb",
+      "location": "freezer",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "green-onion",
+      "qty": "1",
+      "unit": "cup",
+      "location": "fridge",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "egg-noodles",
+      "qty": "1/2",
+      "unit": "bag",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "polish-sausage",
+      "qty": "1",
+      "unit": "",
+      "location": "fridge",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "honey",
+      "qty": "4",
+      "unit": "cup",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "worcestershire-sauce",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "toasted-sesame-oil",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "sriracha",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "soy-sauce",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "rice-vinegar",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "olive-oil",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "ketchup",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "yellow-mustard",
+      "qty": "1",
+      "unit": "tsp",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "salt",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "black-pepper",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "garlic-powder",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "italian-seasoning",
+      "qty": "1",
+      "unit": "tsp",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "flour",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "cornstarch",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "brown-sugar",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "plain-breadcrumbs",
+      "qty": "2",
+      "unit": "cup",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "spaghetti",
+      "qty": "1",
+      "unit": "box",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "spaghetti-sauce",
+      "qty": "1",
+      "unit": "jar",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "meatballs",
+      "qty": "48",
+      "unit": "",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "butter",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "milk",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "egg",
+      "qty": "24",
+      "unit": "",
+      "location": "fridge",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "heavy-cream",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "cottage-cheese",
+      "qty": "24",
+      "unit": "oz",
+      "location": "",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "garlic",
+      "location": "pantry",
+      "added": "2026-11-01"
+    },
+    {
+      "ingredientId": "onion",
+      "location": "pantry",
+      "added": "2026-11-01",
+      "qty": "1",
+      "unit": ""
+    }
+  ]
+}

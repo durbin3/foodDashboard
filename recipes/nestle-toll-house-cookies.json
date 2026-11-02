@@ -1,0 +1,184 @@
+{
+  "id": "nestle-toll-house-cookies",
+  "name": "Nestle Toll House Cookies",
+  "source": "https://cookiesfordays.com/nestle-toll-house-cookie-recipe/",
+  "servings": 36,
+  "category": "dessert",
+  "effort": null,
+  "prepMinutes": 15,
+  "cookMinutes": 10,
+  "tags": [
+    "dessert",
+    "baking",
+    "chocolate"
+  ],
+  "ingredients": [
+    {
+      "id": "salted-butter",
+      "group": "",
+      "original": {
+        "quantity": "1",
+        "unit": "cup",
+        "ingredientId": "butter",
+        "note": "softened, 222g"
+      },
+      "modified": null
+    },
+    {
+      "id": "sugar",
+      "group": "",
+      "original": {
+        "quantity": "3/4",
+        "unit": "cup",
+        "ingredientId": "granulated-sugar",
+        "note": "granulated, 173g"
+      },
+      "modified": null
+    },
+    {
+      "id": "brown-sugar",
+      "group": "",
+      "original": {
+        "quantity": "3/4",
+        "unit": "cup",
+        "ingredientId": "brown-sugar",
+        "note": "packed, 185g"
+      },
+      "modified": null
+    },
+    {
+      "id": "vanilla-extract",
+      "group": "",
+      "original": {
+        "quantity": "1",
+        "unit": "tsp",
+        "ingredientId": "vanilla-extract",
+        "note": ""
+      },
+      "modified": null
+    },
+    {
+      "id": "egg",
+      "group": "",
+      "original": {
+        "quantity": "2",
+        "unit": "",
+        "ingredientId": "egg",
+        "note": ""
+      },
+      "modified": null
+    },
+    {
+      "id": "flour",
+      "group": "",
+      "original": {
+        "quantity": "2 1/4",
+        "unit": "cup",
+        "ingredientId": "flour",
+        "note": "all-purpose, plus 2 tbsp, 342g"
+      },
+      "modified": null
+    },
+    {
+      "id": "baking-soda",
+      "group": "",
+      "original": {
+        "quantity": "1",
+        "unit": "tsp",
+        "ingredientId": "baking-soda",
+        "note": ""
+      },
+      "modified": null
+    },
+    {
+      "id": "salt",
+      "group": "",
+      "original": {
+        "quantity": "1",
+        "unit": "tsp",
+        "ingredientId": "salt",
+        "note": ""
+      },
+      "modified": null
+    },
+    {
+      "id": "semi-sweet-chocolate-chips",
+      "group": "",
+      "original": {
+        "quantity": "2",
+        "unit": "cup",
+        "ingredientId": "semi-sweet-chocolate-chips",
+        "note": "400g"
+      },
+      "modified": null
+    },
+    {
+      "id": "nuts",
+      "group": "",
+      "original": {
+        "quantity": "1",
+        "unit": "cup",
+        "ingredientId": "nuts",
+        "note": "chopped, optional, 120g"
+      },
+      "modified": null
+    }
+  ],
+  "steps": [
+    "Preheat the oven to 375°F (190°C).",
+    "Cream together the butter and sugars in a large bowl with an electric hand mixer or a stand mixer.",
+    "Add the eggs one at a time, mixing until thoroughly incorporated. Add the vanilla and mix well.",
+    "Add the flour, baking soda and salt, mixing until a soft dough forms.",
+    "Add the chocolate chips and nuts (if using), mixing until evenly distributed.",
+    "Drop 1 tbsp rounds of dough on an ungreased cookie sheet.",
+    "Bake at 375°F (190°C) for 7-9 minutes or until golden brown on the edges.",
+    "Allow the cookies to cool on the pan for 2 minutes before transferring to a wire rack to cool.",
+    "Enjoy!"
+  ],
+  "stepIngredients": [
+    [],
+    [
+      {
+        "id": "salted-butter"
+      },
+      {
+        "id": "sugar"
+      },
+      {
+        "id": "brown-sugar"
+      }
+    ],
+    [
+      {
+        "id": "egg"
+      },
+      {
+        "id": "vanilla-extract"
+      }
+    ],
+    [
+      {
+        "id": "flour"
+      },
+      {
+        "id": "baking-soda"
+      },
+      {
+        "id": "salt"
+      }
+    ],
+    [
+      {
+        "id": "semi-sweet-chocolate-chips"
+      },
+      {
+        "id": "nuts"
+      }
+    ],
+    [],
+    [],
+    [],
+    []
+  ],
+  "notes": ""
+}

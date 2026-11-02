@@ -5,6 +5,9 @@
       "shelfLifeDays": 14,
       "section": "dairy"
     },
+    "baking-soda": {
+      "name": "baking soda"
+    },
     "black-pepper": {
       "name": "pepper",
       "staple": true,
@@ -16,7 +19,11 @@
           "toUnit": "pinch"
         }
       ],
-      "section": "spices"
+      "section": "spices",
+      "separateFrom": [
+        "green-pepper",
+        "red-pepper"
+      ]
     },
     "broccoli": {
       "name": "broccoli",
@@ -33,7 +40,10 @@
           "toUnit": "tbsp"
         }
       ],
-      "section": "baking"
+      "section": "baking",
+      "separateFrom": [
+        "granulated-sugar"
+      ]
     },
     "butter": {
       "name": "butter",
@@ -61,7 +71,25 @@
       "section": "dairy",
       "purchase": {
         "unit": "stick"
-      }
+      },
+      "aliases": [
+        "salted butter"
+      ],
+      "separateFrom": [
+        "peanut-butter"
+      ],
+      "showAs": [
+        {
+          "unit": "stick",
+          "from": {
+            "qty": "1/2",
+            "unit": "cup"
+          }
+        },
+        {
+          "unit": "tbsp"
+        }
+      ]
     },
     "canned-tomatoes": {
       "name": "canned tomatoes",
@@ -126,10 +154,6 @@
       "name": "cooked chicken",
       "section": "meat"
     },
-    "cooked-steak": {
-      "name": "cooked steak",
-      "section": "meat"
-    },
     "cooking-oil": {
       "name": "cooking oil",
       "staple": true,
@@ -173,7 +197,13 @@
     },
     "dried-mashed-potatoes": {
       "name": "dried mashed potatoes",
-      "section": "dry"
+      "section": "dry",
+      "aliases": [
+        "mashed potatoes"
+      ],
+      "separateFrom": [
+        "potato"
+      ]
     },
     "dried-oregano": {
       "name": "dried oregano",
@@ -228,17 +258,37 @@
     "garlic": {
       "name": "garlic",
       "staple": true,
-      "section": "produce"
+      "section": "produce",
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "clove",
+          "equals": "1",
+          "toUnit": "tsp"
+        }
+      ]
     },
     "garlic-powder": {
       "name": "garlic powder",
       "staple": true,
-      "section": "spices"
+      "section": "spices",
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "bit",
+          "equals": "1/2",
+          "toUnit": "tsp"
+        }
+      ]
     },
     "granulated-sugar": {
       "name": "sugar",
       "staple": true,
-      "section": "baking"
+      "section": "baking",
+      "separateFrom": [
+        "brown-sugar",
+        "powdered-sugar"
+      ]
     },
     "grape-tomato": {
       "name": "grape tomato",
@@ -248,12 +298,32 @@
     "green-onion": {
       "name": "green onion",
       "shelfLifeDays": 7,
-      "section": "produce"
+      "section": "produce",
+      "separateFrom": [
+        "onion"
+      ],
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "",
+          "equals": "1",
+          "toUnit": "stalk"
+        },
+        {
+          "qty": "1",
+          "unit": "",
+          "equals": "1",
+          "toUnit": "cup"
+        }
+      ]
     },
     "green-pepper": {
       "name": "green pepper",
       "shelfLifeDays": 7,
-      "section": "produce"
+      "section": "produce",
+      "separateFrom": [
+        "black-pepper"
+      ]
     },
     "ground-beef": {
       "name": "ground beef",
@@ -265,15 +335,19 @@
       "name": "heavy cream",
       "staple": true,
       "shelfLifeDays": 14,
-      "section": "dairy"
+      "section": "dairy",
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "bit",
+          "equals": "1/2",
+          "toUnit": "cup"
+        }
+      ]
     },
     "honey": {
       "name": "honey",
       "section": "condiments"
-    },
-    "instant-dry-yeast": {
-      "name": "instant dry yeast",
-      "section": "baking"
     },
     "italian-seasoning": {
       "name": "italian seasoning",
@@ -334,6 +408,9 @@
       "name": "navy beans",
       "section": "canned"
     },
+    "nuts": {
+      "name": "nuts"
+    },
     "olive-oil": {
       "name": "olive oil",
       "staple": true,
@@ -341,7 +418,26 @@
     },
     "onion": {
       "name": "onion",
-      "section": "produce"
+      "section": "produce",
+      "separateFrom": [
+        "green-onion"
+      ],
+      "aliases": [
+        "red onion",
+        "yellow onion"
+      ],
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "",
+          "equals": "1",
+          "toUnit": "cup"
+        }
+      ],
+      "purchase": {
+        "qty": "1",
+        "unit": "each"
+      }
     },
     "onion-powder": {
       "name": "onion powder",
@@ -354,7 +450,10 @@
     },
     "orange-sparkling-water": {
       "name": "orange sparkling water",
-      "section": "drinks"
+      "section": "drinks",
+      "separateFrom": [
+        "water"
+      ]
     },
     "orzo": {
       "name": "orzo",
@@ -363,7 +462,11 @@
     "paprika": {
       "name": "paprika",
       "staple": true,
-      "section": "spices"
+      "section": "spices",
+      "aliases": [
+        "smoked paprika"
+      ],
+      "conversions": []
     },
     "parmesan-cheese": {
       "name": "parmesan cheese",
@@ -371,7 +474,10 @@
     },
     "peanut-butter": {
       "name": "peanut butter",
-      "section": "condiments"
+      "section": "condiments",
+      "separateFrom": [
+        "butter"
+      ]
     },
     "pesto": {
       "name": "pesto",
@@ -417,25 +523,30 @@
     },
     "potato": {
       "name": "potato",
-      "section": "produce"
+      "section": "produce",
+      "separateFrom": [
+        "dried-mashed-potatoes"
+      ]
     },
     "powdered-sugar": {
       "name": "powdered sugar",
       "staple": true,
-      "section": "baking"
+      "section": "baking",
+      "separateFrom": [
+        "granulated-sugar"
+      ]
     },
     "quick-oats": {
       "name": "quick oats",
       "section": "dry"
     },
-    "red-onion": {
-      "name": "red onion",
-      "section": "produce"
-    },
     "red-pepper": {
       "name": "red bell pepper",
       "shelfLifeDays": 7,
-      "section": "produce"
+      "section": "produce",
+      "separateFrom": [
+        "black-pepper"
+      ]
     },
     "red-pepper-flakes": {
       "name": "red pepper flakes",
@@ -484,16 +595,33 @@
           "toUnit": "pinch"
         }
       ],
-      "section": "spices"
+      "section": "spices",
+      "separateFrom": [
+        "seasoning-salt"
+      ]
     },
     "seasoning-salt": {
       "name": "seasoning salt",
-      "section": "spices"
+      "section": "spices",
+      "separateFrom": [
+        "salt"
+      ]
+    },
+    "semi-sweet-chocolate-chips": {
+      "name": "semi-sweet chocolate chips"
     },
     "sharp-cheddar-cheese": {
       "name": "sharp cheddar cheese",
       "shelfLifeDays": 21,
-      "section": "dairy"
+      "section": "dairy",
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "cup",
+          "equals": "8",
+          "toUnit": "oz"
+        }
+      ]
     },
     "shredded-cheese": {
       "name": "shredded cheese",
@@ -504,11 +632,6 @@
     "sierra-mist": {
       "name": "sierra mist",
       "section": "drinks"
-    },
-    "smoked-paprika": {
-      "name": "smoked paprika",
-      "staple": true,
-      "section": "spices"
     },
     "sour-cream": {
       "name": "sour cream",
@@ -530,7 +653,14 @@
     },
     "spinach": {
       "name": "spinach",
-      "conversions": [],
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "cup",
+          "equals": "8",
+          "toUnit": "oz"
+        }
+      ],
       "shelfLifeDays": 5,
       "section": "produce"
     },
@@ -541,9 +671,20 @@
     },
     "steak": {
       "name": "steak",
+      "section": "meat",
       "shelfLifeDays": 3,
       "thaw": true,
-      "section": "meat"
+      "aliases": [
+        "cooked steak"
+      ],
+      "conversions": [
+        {
+          "qty": "1",
+          "unit": "",
+          "equals": "1",
+          "toUnit": "cup"
+        }
+      ]
     },
     "steak-seasoning": {
       "name": "steak seasoning",
@@ -583,7 +724,11 @@
     },
     "water": {
       "name": "water",
-      "staple": true
+      "staple": true,
+      "separateFrom": [
+        "orange-sparkling-water"
+      ],
+      "notListed": true
     },
     "worcestershire-sauce": {
       "name": "worcestershire sauce",
@@ -600,15 +745,15 @@
     },
     "yeast": {
       "name": "yeast",
-      "section": "baking"
+      "section": "baking",
+      "aliases": [
+        "instant dry yeast"
+      ],
+      "conversions": []
     },
     "yellow-mustard": {
       "name": "yellow mustard",
       "section": "condiments"
-    },
-    "yellow-onion": {
-      "name": "yellow onion",
-      "section": "produce"
     }
   }
 }

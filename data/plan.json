@@ -5,12 +5,12 @@
       "recipeId": "crockpot-taco-meat",
       "date": "2026-10-20",
       "scale": 1,
-      "cycle": "2026-10-12"
+      "cycle": "2026-10-19"
     },
     {
       "id": "bd13f7bb-7da7-4848-99c5-0b2ef18b6728",
       "recipeId": "mashik",
-      "cycle": "2026-10-26",
+      "cycle": "2026-10-19",
       "date": "2026-10-27",
       "scale": 1,
       "ratings": {
@@ -20,23 +20,80 @@
     {
       "id": "e3e2c44e-974e-4047-b570-4971cc11a7c5",
       "recipeId": "pork-chops",
-      "cycle": "2026-10-26",
+      "cycle": "2026-10-19",
       "date": "2026-10-30",
       "scale": 1
     },
     {
       "id": "f1af85f4-e9c2-4734-bc91-0c56026bb2da",
       "recipeId": "crockpot-taco-meat",
-      "cycle": "2026-10-26",
+      "cycle": "2026-10-19",
       "date": "2026-10-31",
       "scale": 1,
-      "leftovers": [
-        "2026-11-03"
-      ],
       "ratings": {
         "Sarah": 5,
         "Eric": 5
+      },
+      "leftovers": [
+        "2026-11-01",
+        "2026-11-03"
+      ]
+    },
+    {
+      "id": "ace3ff62-28e3-40d5-bf39-b7310f97b2ba",
+      "recipeId": "nestle-toll-house-cookies",
+      "cycle": "2026-10-19",
+      "date": "2026-10-31",
+      "scale": 1,
+      "ratings": {
+        "Eric": 5,
+        "Sarah": 5
       }
+    },
+    {
+      "id": "aca917b6-5281-4e89-9cc1-693ea9f479cb",
+      "recipeId": "honey-garlic-chicken",
+      "cycle": "2026-11-02",
+      "date": "2026-11-03",
+      "scale": 1,
+      "leftovers": [
+        "2026-11-06"
+      ]
+    },
+    {
+      "id": "13896345-7991-40a0-b86b-5af24a3d575a",
+      "recipeId": "pork-chops",
+      "cycle": "2026-11-02",
+      "date": "2026-11-04",
+      "scale": 1
+    },
+    {
+      "id": "f4ef45fe-0868-46bb-8bed-2213a71f9290",
+      "takeout": "Pizza King",
+      "cycle": "2026-11-02",
+      "date": "2026-11-05",
+      "scale": 1
+    },
+    {
+      "id": "5c203021-27a7-4918-9941-a4987b2e0649",
+      "recipeId": "mashik",
+      "cycle": "2026-11-02",
+      "date": "2026-11-08",
+      "scale": 1
+    },
+    {
+      "id": "505ddc1e-2354-430b-bd5c-f0909d7357da",
+      "recipeId": "classic-meatloaf",
+      "cycle": "2026-11-02",
+      "date": "2026-11-09",
+      "scale": 1
+    },
+    {
+      "id": "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7",
+      "recipeId": "spaghetti",
+      "cycle": "2026-11-02",
+      "date": "2026-11-10",
+      "scale": 1
     }
   ],
   "recommendations": {
@@ -54,17 +111,59 @@
       "days": {
         "f1af85f4-e9c2-4734-bc91-0c56026bb2da": "2026-11-06"
       }
+    },
+    "2026-11-02": {
+      "settings": "[[null,3,3,null,1,4,4,3,3,null,null,null,null,null],1,1,1]",
+      "meals": {
+        "aca917b6-5281-4e89-9cc1-693ea9f479cb": "[\"honey-garlic-chicken\",[],2]",
+        "13896345-7991-40a0-b86b-5af24a3d575a": "[\"pork-chops\",[],2]",
+        "f4ef45fe-0868-46bb-8bed-2213a71f9290": "\"takeout\"",
+        "5c203021-27a7-4918-9941-a4987b2e0649": "[\"mashik\",[],1]",
+        "505ddc1e-2354-430b-bd5c-f0909d7357da": "[\"classic-meatloaf\",[],null]",
+        "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7": "[\"spaghetti\",[],null]"
+      },
+      "placed": {
+        "aca917b6-5281-4e89-9cc1-693ea9f479cb": "2026-11-03",
+        "13896345-7991-40a0-b86b-5af24a3d575a": "2026-11-04",
+        "f4ef45fe-0868-46bb-8bed-2213a71f9290": "2026-11-05",
+        "5c203021-27a7-4918-9941-a4987b2e0649": "2026-11-08",
+        "505ddc1e-2354-430b-bd5c-f0909d7357da": "2026-11-09"
+      },
+      "days": {
+        "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7": "2026-11-07"
+      }
     }
   },
   "days": {
     "2026-10-29": {
       "cook": false
     },
-    "2026-11-05": {
-      "cook": true
-    },
     "2026-10-30": {
       "effort": 3
+    },
+    "2026-11-02": {
+      "cook": false
+    },
+    "2026-11-11": {
+      "cook": false
+    },
+    "2026-11-13": {
+      "cook": false
+    },
+    "2026-11-14": {
+      "cook": false
+    },
+    "2026-11-15": {
+      "cook": false
+    },
+    "2026-11-12": {
+      "cook": false
+    },
+    "2026-11-06": {
+      "cook": true
+    },
+    "2026-11-05": {
+      "cook": false
     }
   }
 }

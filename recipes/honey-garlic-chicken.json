@@ -4,9 +4,9 @@
   "source": "https://www.budgetbytes.com/honey-garlic-chicken/",
   "servings": 4,
   "category": "main",
-  "effort": null,
-  "prepMinutes": null,
-  "cookMinutes": null,
+  "effort": 2,
+  "prepMinutes": 15,
+  "cookMinutes": 20,
   "tags": [
     "chicken",
     "quick",
@@ -194,14 +194,19 @@
     },
     {
       "id": "green-onion",
-      "group": "Chicken",
+      "group": "Sauce",
       "original": {
         "quantity": "2",
         "unit": "",
         "ingredientId": "green-onion",
         "note": "sliced"
       },
-      "modified": null
+      "modified": {
+        "quantity": "1/2",
+        "unit": "cup",
+        "ingredientId": "green-onion",
+        "note": "sliced"
+      }
     }
   ],
   "steps": [
@@ -280,5 +285,9 @@
       }
     ]
   ],
-  "notes": "1.5x sauce\n3 tsp rice vinegar\n2 tsp sesame oil\nDon't forget the flour step"
+  "notes": "1.5x sauce\n3 tsp rice vinegar\n2 tsp sesame oil\nDon't forget the flour step",
+  "trueServings": 4,
+  "pairsWith": [
+    "broccoli"
+  ]
 }
