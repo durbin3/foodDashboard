@@ -38,7 +38,7 @@ test('amounts that are not numbers are shown as written', () => {
 test('unit choices offer readable amounts only', () => {
   const units = unitChoices(1, 'tbsp', edges).map((c) => c.unit)
   assert.ok(units.includes('tsp'))
-  assert.ok(units.includes('ml'))
+  assert.ok(!units.includes('ml'), 'no metric by default')
   assert.ok(!units.includes('cup'), '1/16 cup is not a measure anyone has')
 })
 

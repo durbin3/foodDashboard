@@ -11,11 +11,7 @@ export const BUILTIN_CONVERSIONS = [
   { qty: '1', unit: 'pint', equals: '2', toUnit: 'cup' },
   { qty: '1', unit: 'quart', equals: '2', toUnit: 'pint' },
   { qty: '1', unit: 'gallon', equals: '4', toUnit: 'quart' },
-  { qty: '1', unit: 'cup', equals: '236.6', toUnit: 'ml' },
-  { qty: '1', unit: 'l', equals: '1000', toUnit: 'ml' },
   { qty: '1', unit: 'lb', equals: '16', toUnit: 'oz' },
-  { qty: '1', unit: 'oz', equals: '28.35', toUnit: 'g' },
-  { qty: '1', unit: 'kg', equals: '1000', toUnit: 'g' },
   { qty: '1', unit: 'tsp', equals: '16', toUnit: 'pinch' },
 ]
 
