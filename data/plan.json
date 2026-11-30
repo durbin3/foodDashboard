@@ -94,6 +94,65 @@
       "cycle": "2026-11-02",
       "date": "2026-11-10",
       "scale": 1
+    },
+    {
+      "id": "09ecddf9-4d2b-4237-a044-249e61217c52",
+      "recipeId": "sarah-mac-n-cheese",
+      "cycle": "2026-11-02",
+      "date": null,
+      "scale": 1
+    },
+    {
+      "id": "8bf2590a-cf1e-4b6e-9b32-3ab2ec45a290",
+      "recipeId": "chili",
+      "cycle": "2026-11-30",
+      "date": "2026-12-01",
+      "scale": 1,
+      "leftovers": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "id": "1390e7de-5018-4b18-846c-a6922998c39d",
+      "recipeId": "quesadilla",
+      "cycle": "2026-11-30",
+      "date": "2026-12-02",
+      "scale": 1
+    },
+    {
+      "id": "4b4386c3-1a3d-424c-b4bd-61d421479c2d",
+      "recipeId": "cheesy-potato-soup",
+      "cycle": "2026-11-30",
+      "date": "2026-12-08",
+      "scale": 1
+    },
+    {
+      "id": "d0d4dcd6-475d-4013-96cd-da7a803c202b",
+      "takeout": "Pizza",
+      "cycle": "2026-11-30",
+      "date": "2026-12-05",
+      "scale": 1
+    },
+    {
+      "id": "da3e7d91-7bb7-423c-8602-891dfdf37740",
+      "recipeId": "crockpot-taco-meat",
+      "cycle": "2026-11-30",
+      "date": "2026-12-07",
+      "scale": 1
+    },
+    {
+      "id": "5d703ae4-62e0-420b-a79e-6bb887275c71",
+      "recipeId": "pork-chops",
+      "cycle": "2026-11-30",
+      "date": "2026-12-06",
+      "scale": 1
+    },
+    {
+      "id": "ae19db78-4333-4f9a-b75e-b3a3b40c7cc5",
+      "recipeId": "mashik",
+      "cycle": "2026-11-30",
+      "date": "2026-12-13",
+      "scale": 1
     }
   ],
   "recommendations": {
@@ -120,17 +179,38 @@
         "f4ef45fe-0868-46bb-8bed-2213a71f9290": "\"takeout\"",
         "5c203021-27a7-4918-9941-a4987b2e0649": "[\"mashik\",[],1]",
         "505ddc1e-2354-430b-bd5c-f0909d7357da": "[\"classic-meatloaf\",[],null]",
-        "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7": "[\"spaghetti\",[],null]"
+        "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7": "[\"spaghetti\",[],null]",
+        "09ecddf9-4d2b-4237-a044-249e61217c52": "[\"sarah-mac-n-cheese\",[],null]"
       },
       "placed": {
         "aca917b6-5281-4e89-9cc1-693ea9f479cb": "2026-11-03",
         "13896345-7991-40a0-b86b-5af24a3d575a": "2026-11-04",
         "f4ef45fe-0868-46bb-8bed-2213a71f9290": "2026-11-05",
         "5c203021-27a7-4918-9941-a4987b2e0649": "2026-11-08",
-        "505ddc1e-2354-430b-bd5c-f0909d7357da": "2026-11-09"
+        "505ddc1e-2354-430b-bd5c-f0909d7357da": "2026-11-09",
+        "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7": "2026-11-10"
       },
       "days": {
-        "bb7e0087-a790-4a62-b5b0-6c5690f5b0b7": "2026-11-07"
+        "09ecddf9-4d2b-4237-a044-249e61217c52": "2026-11-07"
+      }
+    },
+    "2026-11-30": {
+      "settings": "[[null,3,3,null,1,null,4,3,3,null,3,1,4,4],1,1,1]",
+      "meals": {
+        "8bf2590a-cf1e-4b6e-9b32-3ab2ec45a290": "[\"chili\",[],null]",
+        "1390e7de-5018-4b18-846c-a6922998c39d": "[\"quesadilla\",[],null]",
+        "4b4386c3-1a3d-424c-b4bd-61d421479c2d": "[\"cheesy-potato-soup\",[],null]",
+        "d0d4dcd6-475d-4013-96cd-da7a803c202b": "\"takeout\"",
+        "da3e7d91-7bb7-423c-8602-891dfdf37740": "[\"crockpot-taco-meat\",[],1]"
+      },
+      "placed": {
+        "8bf2590a-cf1e-4b6e-9b32-3ab2ec45a290": "2026-12-01",
+        "1390e7de-5018-4b18-846c-a6922998c39d": "2026-12-02",
+        "4b4386c3-1a3d-424c-b4bd-61d421479c2d": "2026-12-08",
+        "d0d4dcd6-475d-4013-96cd-da7a803c202b": "2026-12-05"
+      },
+      "days": {
+        "da3e7d91-7bb7-423c-8602-891dfdf37740": "2026-12-11"
       }
     }
   },
@@ -163,6 +243,18 @@
       "cook": true
     },
     "2026-11-05": {
+      "cook": false
+    },
+    "2026-11-30": {
+      "cook": false
+    },
+    "2026-12-03": {
+      "cook": false
+    },
+    "2026-12-09": {
+      "cook": false
+    },
+    "2026-12-05": {
       "cook": false
     }
   }

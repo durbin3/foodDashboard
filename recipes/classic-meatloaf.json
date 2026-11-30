@@ -4,9 +4,9 @@
   "source": "https://www.budgetbytes.com/classic-homemade-meatloaf/",
   "servings": 7,
   "category": "main",
-  "effort": null,
-  "prepMinutes": null,
-  "cookMinutes": null,
+  "effort": 2,
+  "prepMinutes": 20,
+  "cookMinutes": 60,
   "tags": [
     "beef",
     "baked",
